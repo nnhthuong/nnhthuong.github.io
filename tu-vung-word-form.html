@@ -41,7 +41,11 @@ footer{text-align:center;color:#5b7263;font-size:13px;padding:0 16px 28px}
 <div class="tree"><h2 id="treeTitle">🌰 Hạt giống</h2>
 <div class="bar"><i id="treeBar"></i></div>
 <div class="stages"><span>🌰 Hạt giống</span><span>🌱 Nảy mầm</span><span>🌿 Phát triển</span><span>🌳 Phân cành</span><span>🍃 Ra lá</span><span>🍎 Kết trái</span></div>
-<p style="margin:8px 0 0;color:#5b7263;font-size:13px">Mỗi lần mở một app học, cây được cộng 10 XP. Học đều mỗi ngày để cây lớn tới ngày thi nhé!</p></div>
+<p style="margin:8px 0 0;color:#5b7263;font-size:13px">Mỗi lần mở một app học, cây được cộng 10 XP. Học đều mỗi ngày để cây lớn tới ngày thi nhé!</p><div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+<button onclick="exportCode()" style="background:#14532d;color:#fff;border:0;border-radius:99px;padding:9px 18px;font-weight:700;cursor:pointer;font:inherit">💾 Lấy mã lưu tiến độ</button>
+<button onclick="importCode()" style="background:#fff;color:#14532d;border:1px solid #14532d;border-radius:99px;padding:9px 18px;font-weight:700;cursor:pointer;font:inherit">📥 Khôi phục từ mã</button>
+</div>
+<p style="margin:8px 0 0;color:#5b7263;font-size:13px">Đổi điện thoại hoặc xoá trình duyệt thì dán mã đã lưu vào để khôi phục cây XP và chuỗi ngày học nhé.</p></div>
 <input class="search" id="q" placeholder="🔎 Tìm app: biển báo, word form, viết lại câu...">
 <div id="list"></div>
 </div>
@@ -83,5 +87,15 @@ function renderList(q){q=(q||'').toLowerCase();const groups={};
   '<span class="ic">'+m.icon+'</span><h4>'+m.name+'</h4><p>'+m.desc+'</p><span class="badge">'+m.count+'</span></button>').join('')+'</div>').join('')
   ||'<p style="text-align:center;color:#5b7263">Không tìm thấy app nào.</p>'}
 $('q').addEventListener('input',e=>renderList(e.target.value));
+
+function exportCode(){const code='TS10-'+btoa(unescape(encodeURIComponent(JSON.stringify(store))));
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>alert('Đã copy mã lưu tiến độ! Dán mã này vào ghi chú hoặc gửi cho chính mình qua Zalo để giữ nhé:\n\n'+code),()=>prompt('Copy mã lưu tiến độ này và giữ lại nhé:',code))}
+ else prompt('Copy mã lưu tiến độ này và giữ lại nhé:',code)}
+function importCode(){const code=prompt('Dán mã lưu tiến độ của em vào đây:');if(!code)return;
+ try{const raw=code.trim().replace(/^TS10-/,'');const data=JSON.parse(decodeURIComponent(escape(atob(raw))));
+  if(typeof data.xp!=='number'||!Array.isArray(data.days))throw 0;
+  store=data;store.opened=store.opened||{};save();renderStats();renderList(document.getElementById('q').value);
+  alert('Khôi phục thành công! Cây XP của em đã trở lại 🌱')}
+ catch(e){alert('Mã không đúng, em kiểm tra lại mã đã copy nhé.')}}
 renderStats();renderList('');
 </script></body></html>
