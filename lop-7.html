@@ -4,7 +4,7 @@
 <header><h1>🌱 Học Từ Vựng Lớp 7</h1><div class="sub">Thuong Nguyen · Mỗi ngày 15 phút — không gì là không thể</div><div class="xp" id="xp"></div></header>
 <main>
 <div class="card"><label>Chọn Unit</label><select id="unit"></select>
-<div style="text-align:center;margin-top:10px"><button onclick="mode='card';next()">🃏 Thẻ học</button><button onclick="mode='quiz';next()">🎯 Trắc nghiệm nghĩa</button><button onclick="mode='type';next()">⌨️ Gõ từ</button></div>
+<div style="text-align:center;margin-top:10px"><button onclick="mode='card';next()">🃏 Thẻ học</button><button onclick="mode='quiz';next()">🎯 Trắc nghiệm nghĩa</button><button onclick="mode='type';next()">⌨️ Gõ từ</button><button onclick="mode='copy';next()">✍️ Chép từ</button></div>
 <p><small>Unit 7–12, mỗi Unit 56 từ (phần A + B). Học 4 từ/ngày trong 14 ngày là hết một Unit. Mở bằng Chrome hoặc Safari để lưu XP.</small></p></div>
 <div class="card" id="box"></div>
 <div class="card"><b>Mã lưu tiến độ</b><p><small>Bấm lấy mã, dán vào ghi chú giữ lại. Đổi máy thì dán mã vào khôi phục.</small></p>
@@ -26,11 +26,13 @@ function addXP(n){xp+=n;save()}
 function render(){const b=document.getElementById('box');const ws=words();
  if(mode==='card'){b.innerHTML=`<div class="word">${cur.w}</div><div class="ipa">${cur.ipa} (${cur.pos})</div>`+(show?`<div class="mean">${cur.mean}</div>`:'<div class="mean">?</div>')+`<div style="text-align:center"><button onclick="show=true;render()">Xem nghĩa</button><button onclick="speak()">🔊 Nghe đọc</button><button onclick="idx++;addXP(2);next()">Từ tiếp theo →</button></div><p style="text-align:center"><small>Từ ${idx%ws.length+1}/${ws.length} · Phần ${cur.part}</small></p>`}
  else if(mode==='quiz'){let opts=shuffle([cur,...shuffle(ws.filter(w=>w!==cur)).slice(0,3)]);b.innerHTML=`<div class="word">${cur.w}</div><div class="ipa">${cur.ipa} (${cur.pos})</div><p style="text-align:center">Nghĩa đúng là gì?</p>`+opts.map(o=>`<button class="opt" onclick="checkQuiz(this,'${o.mean.replace(/'/g,"\'")}')">${o.mean}</button>`).join('')}
+ else if(mode==='copy'){b.innerHTML=`<div class="word">${cur.w}</div><div class="ipa">${cur.ipa} (${cur.pos}) · ${cur.mean}</div><p style="text-align:center"><small>Chép lại từ này 3 lần, cách nhau bằng dấu cách. Ví dụ: word word word</small></p><input id="ans" autocomplete="off" placeholder="Chép từ 3 lần ở đây"><div style="text-align:center"><button onclick="checkCopy()">Kiểm tra</button><button class="alt" onclick="speak()">🔊 Nghe đọc</button></div><div id="fb" style="text-align:center;margin-top:8px"></div>`;document.getElementById('ans').focus()}
  else{b.innerHTML=`<p style="text-align:center;font-size:20px"><b>${cur.mean}</b> (${cur.pos})</p><p style="text-align:center"><small>Gõ từ tiếng Anh, không thêm dấu chấm cuối</small></p><input id="ans" autocomplete="off" placeholder="Gõ từ ở đây"><div style="text-align:center"><button onclick="checkType()">Kiểm tra</button><button class="alt" onclick="idx++;next()">Bỏ qua</button></div><div id="fb" style="text-align:center;margin-top:8px"></div>`;document.getElementById('ans').focus()}
 }
 function speak(){let u=new SpeechSynthesisUtterance(cur.w);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}
 function checkQuiz(btn,mean){if(mean===cur.mean){btn.classList.add('good');addXP(10);setTimeout(()=>{idx++;next()},900)}else{btn.classList.add('bad');btn.textContent+=' ✗'}}
 function checkType(){let v=document.getElementById('ans').value.trim().toLowerCase();let fb=document.getElementById('fb');if(v===cur.w.toLowerCase()){fb.innerHTML='✅ Đúng rồi! +10 XP';addXP(10);setTimeout(()=>{idx++;next()},1000)}else{fb.innerHTML='❌ Chưa đúng. Đáp án: <b>'+cur.w+'</b> '+cur.ipa}}
+function checkCopy(){let v=document.getElementById('ans').value.trim().toLowerCase().replace(/\s+/g,' ');let target=(cur.w+' '+cur.w+' '+cur.w).toLowerCase();let fb=document.getElementById('fb');if(v===target){fb.innerHTML='✅ Chép đúng 3 lần! +10 XP';addXP(10);setTimeout(()=>{idx++;next()},1000)}else{fb.innerHTML='❌ Chưa đúng. Hãy chép: <b>'+target+'</b>'}}
 function getCode(){document.getElementById('code').value=btoa(JSON.stringify({xp,streak}));document.getElementById('code').select()}
 function restoreCode(){try{let d=JSON.parse(atob(document.getElementById('code').value.trim()));xp=d.xp||0;streak=d.streak||[];localStorage.setItem('lop7_days',JSON.stringify(streak));save();alert('Khôi phục xong!')}catch(e){alert('Mã chưa đúng, kiểm tra lại nhé')}}
 save();next();
