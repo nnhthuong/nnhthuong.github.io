@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giải Mã Tiếng Trung Cơ Bản · Thuong Nguyen</title>
+<style>
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff8ec;color:#33261a}
+header{background:linear-gradient(135deg,#b91c1c,#dc2626 55%,#f59e0b);color:#fff;padding:20px 16px 14px;text-align:center}
+header h1{margin:0;font-size:26px} header p{margin:6px 0 0;opacity:.95;font-size:14px}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.stat{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:5px 12px;font-size:14px;font-weight:600}
+main{max-width:760px;margin:0 auto;padding:14px 12px 60px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:6px 2px 10px;-webkit-overflow-scrolling:touch}
+.chip{flex:0 0 auto;border:2px solid #f0c987;background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;color:#7c4a12}
+.chip.on{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:4px 0 14px}
+.tab{border:2px solid #f0c987;background:#fff;border-radius:14px;padding:10px 2px;font-size:14px;font-weight:700;cursor:pointer;color:#7c4a12}
+.tab.on{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.card{background:#fff;border:2px solid #f3ddba;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px rgba(180,120,40,.08)}
+.btn{display:inline-block;border:0;border-radius:999px;padding:11px 20px;font-size:16px;font-weight:700;cursor:pointer;background:#b91c1c;color:#fff;margin:4px}
+.btn.alt{background:#fff;color:#b91c1c;border:2px solid #b91c1c}
+.btn.gold{background:#f59e0b}
+.btn:disabled{opacity:.45}
+.big{font-size:64px;text-align:center;line-height:1.25;margin:8px 0}
+.py{text-align:center;font-size:22px;color:#b45309;font-weight:700}
+.mean{text-align:center;font-size:20px;font-weight:700;margin-top:4px}
+.tip{background:#fff7e6;border-left:5px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:15px;line-height:1.55}
+.center{text-align:center}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{border:2px solid #f0c987;background:#fff;border-radius:14px;padding:14px;font-size:18px;font-weight:600;cursor:pointer;text-align:left;color:#33261a}
+.opt.right{background:#dcfce7;border-color:#16a34a}
+.opt.wrong{background:#fee2e2;border-color:#dc2626}
+.prog{height:10px;background:#f3ddba;border-radius:999px;overflow:hidden;margin:8px 0}
+.prog>div{height:100%;background:linear-gradient(90deg,#f59e0b,#b91c1c);width:0;transition:width .3s}
+input[type=text]{width:100%;font-size:20px;padding:13px;border:2px solid #f0c987;border-radius:14px;margin-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.block{background:#fff;border:2px solid #f3ddba;border-radius:16px;padding:12px;text-align:center}
+.block .bh{font-size:44px;color:#b91c1c}
+.block .bm{font-weight:700}
+.block .bt{font-size:13px;color:#6b5540;line-height:1.5;margin-top:6px;text-align:left}
+.rule h3{margin:0 0 6px;color:#b91c1c;font-size:17px}
+.rule p{margin:0;line-height:1.6;font-size:15px}
+#drawWrap{position:relative;width:min(320px,86vw);height:min(320px,86vw);margin:12px auto;background:#fff;border:3px solid #b91c1c;border-radius:12px;overflow:hidden;touch-action:none}
+#drawGuide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:230px;color:rgba(185,28,28,.13);pointer-events:none}
+#drawGrid{position:absolute;inset:0;background:linear-gradient(to right,transparent calc(50% - 1px),#f3c1c1 calc(50% - 1px),#f3c1c1 calc(50% + 1px),transparent calc(50% + 1px)),linear-gradient(to bottom,transparent calc(50% - 1px),#f3c1c1 calc(50% - 1px),#f3c1c1 calc(50% + 1px),transparent calc(50% + 1px));pointer-events:none}
+#drawCv{position:absolute;inset:0;width:100%;height:100%}
+.schip{display:inline-block;border:2px solid #f59e0b;background:#fff7e6;border-radius:12px;padding:9px 14px;font-size:22px;margin:4px;cursor:pointer}
+.schip.used{opacity:.3;pointer-events:none}
+#orderAns{min-height:56px;border:2px dashed #f0c987;border-radius:14px;padding:8px;font-size:24px;text-align:center}
+.feedback{font-size:17px;font-weight:700;margin-top:12px;line-height:1.6}
+.ok{color:#15803d}.bad{color:#b91c1c}
+small.note{color:#8a715c;display:block;margin-top:8px;line-height:1.5}
+textarea{width:100%;border:2px solid #f0c987;border-radius:12px;padding:10px;font-size:13px}
+h2.sec{color:#b91c1c;margin:18px 0 10px;font-size:20px}
+</style></head><body>
+<header>
+<h1>🧧 Giải Mã Tiếng Trung Cơ Bản</h1>
+<p>Thuong Nguyen · Chiết tự dễ nhớ — rèn Đọc · Nghe · Viết mỗi ngày 15 phút</p>
+<div class="stats">
+<span class="stat">⭐ <span id="stXp">0</span> XP</span>
+<span class="stat">🔥 <span id="stStreak">0</span> ngày</span>
+<span class="stat">🏆 Điểm cao nhất: <span id="stBest">–</span></span>
+<span class="stat">📚 264 từ · 31 mẫu câu</span>
+</div></header>
+<main>
+<div class="chips" id="topicChips"></div>
+<div class="tabs" id="tabs">
+<button class="tab on" data-tab="giai">🔓 Giải mã</button>
+<button class="tab" data-tab="the">🃏 Thẻ học</button>
+<button class="tab" data-tab="doc">📖 Đọc</button>
+<button class="tab" data-tab="nghe">🎧 Nghe</button>
+<button class="tab" data-tab="viet">✍️ Viết</button>
+<button class="tab" data-tab="test">📝 Kiểm tra</button>
+</div>
+<section id="sec-giai"></section>
+<section id="sec-the" hidden></section>
+<section id="sec-doc" hidden></section>
+<section id="sec-nghe" hidden></section>
+<section id="sec-viet" hidden></section>
+<section id="sec-test" hidden></section>
+<div class="card">
+<b>💾 Mã lưu tiến độ</b>
+<small class="note">XP, chuỗi ngày và thẻ đã thuộc lưu trên trình duyệt này. Hãy mở bằng Chrome/Safari (không mở trong khung xem trước Zalo). Đổi máy thì dùng mã dưới đây để khôi phục.</small>
+<textarea id="codeBox" rows="2" placeholder="Mã tiến độ của em sẽ hiện ở đây"></textarea>
+<div class="center">
+<button class="btn alt" id="btnCode">Lấy mã lưu tiến độ</button>
+<button class="btn alt" id="btnRestore">Khôi phục từ mã</button>
+</div>
+<div class="feedback center" id="codeMsg"></div>
+</div>
+</main>
+<script>
+const DATA={"topics": [{"id": "t2", "name": "Tuần 2 · Chào hỏi & Đại từ", "words": [{"h": "我", "p": "wǒ", "m": "tôi", "tip": "Móc âm: “ủa, tôi đây!” — thanh 3 xuống rồi lên."}, {"h": "我们", "p": "wǒmen", "m": "chúng tôi, chúng ta", "tip": "我 + 们 (thêm người) = nhiều “tôi” gộp lại."}, {"h": "你", "p": "nǐ", "m": "bạn", "tip": "Bên trái 亻 là người: chỉ vào người đối diện là “bạn”."}, {"h": "你们", "p": "nǐmen", "m": "các bạn", "tip": "你 + 们: thêm 们 là thành số nhiều."}, {"h": "您", "p": "nín", "m": "ngài, ông/bà (kính trọng)", "tip": "你 đặt trên 心 (trái tim): nói với bạn bằng cả tấm lòng = kính trọng."}, {"h": "他", "p": "tā", "m": "anh ấy", "tip": "亻 người + 也: người nam được nhắc tới."}, {"h": "她", "p": "tā", "m": "cô ấy", "tip": "女 phụ nữ ở bên trái: thấy 女 là “cô ấy”."}, {"h": "它", "p": "tā", "m": "nó (vật, con vật)", "tip": "宀 mái nhà trên đầu: nó ở dưới mái nhà, không phải người."}, {"h": "他们", "p": "tāmen", "m": "họ", "tip": "他 + 们: nhiều anh ấy = họ."}, {"h": "好", "p": "hǎo", "m": "tốt, khỏe, hay", "tip": "女 (mẹ) + 子 (con): mẹ con bên nhau là điều tốt lành."}, {"h": "老师", "p": "lǎoshī", "m": "giáo viên, thầy/cô", "tip": "老 già dặn kinh nghiệm + 师 thầy: người thầy giàu kinh nghiệm."}, {"h": "名字", "p": "míngzi", "m": "tên", "tip": "名 tên + 字 chữ: tên viết thành chữ."}, {"h": "叫", "p": "jiào", "m": "gọi; tên là", "tip": "Bên trái 口 miệng: mở miệng gọi tên."}, {"h": "是", "p": "shì", "m": "là", "tip": "Dấu “bằng” của tiếng Trung: A 是 B = A là B."}, {"h": "什么", "p": "shénme", "m": "gì, cái gì", "tip": "Thấy 什么 là đang hỏi “cái gì?”."}, {"h": "高兴", "p": "gāoxìng", "m": "vui, phấn khởi", "tip": "高 cao + 兴 hứng khởi: hứng lên cao là vui."}, {"h": "认识", "p": "rènshi", "m": "quen biết, nhận biết", "tip": "认 nhận ra + 识 biết: nhận ra và biết = quen."}, {"h": "电话号码", "p": "diànhuà hàomǎ", "m": "số điện thoại", "tip": "电 điện + 话 lời nói + 号码 số mã: số để nói chuyện qua điện."}, {"h": "多少", "p": "duōshǎo", "m": "bao nhiêu", "tip": "多 nhiều + 少 ít: “nhiều hay ít?” = bao nhiêu."}, {"h": "多", "p": "duō", "m": "nhiều", "tip": "Hai chữ 夕 chồng lên nhau: chất đống là nhiều."}, {"h": "少", "p": "shǎo", "m": "ít", "tip": "Giống 小 (nhỏ) thêm một nét phẩy: ít hơn cả nhỏ."}, {"h": "小", "p": "xiǎo", "m": "nhỏ, bé", "tip": "Một nét dọc bị hai nét ngắn kéo nhỏ lại ở giữa."}, {"h": "大", "p": "dà", "m": "to, lớn", "tip": "Người dang hai tay thật rộng: “to chừng này nè!”."}, {"h": "很", "p": "hěn", "m": "rất", "tip": "Đứng trước tính từ: 很好 rất tốt, 很高兴 rất vui."}, {"h": "的", "p": "de", "m": "của", "tip": "我的 của tôi, 你的 của bạn: 的 là móc nối sở hữu."}, {"h": "再见", "p": "zàijiàn", "m": "tạm biệt, hẹn gặp lại", "tip": "再 lại + 见 gặp: lại gặp nhau nữa nhé."}]}, {"id": "t3gd", "name": "Tuần 3 · Gia đình", "words": [{"h": "家庭", "p": "jiātíng", "m": "gia đình", "tip": "家 có 宀 mái nhà + 豕 heo dưới mái: nhà có heo là đủ đầy; 庭 sân nhà."}, {"h": "爷爷", "p": "yéye", "m": "ông nội", "tip": "Chữ lặp đôi cho thân mật: 爷爷, 奶奶, 爸爸, 妈妈."}, {"h": "奶奶", "p": "nǎinai", "m": "bà nội", "tip": "奶 có 女 phụ nữ: bà là người phụ nữ lớn tuổi trong nhà."}, {"h": "外公", "p": "wàigōng", "m": "ông ngoại", "tip": "外 bên ngoài: ông phía “ngoài” (bên mẹ)."}, {"h": "外婆", "p": "wàipó", "m": "bà ngoại", "tip": "外 ngoài + 婆 bà: bà bên ngoại."}, {"h": "爸爸", "p": "bàba", "m": "ba, bố", "tip": "父 là cha ở trên đầu chữ 爸."}, {"h": "妈妈", "p": "māma", "m": "mẹ, má", "tip": "女 phụ nữ + 马 ngựa (gợi âm ma): mẹ."}, {"h": "哥哥", "p": "gēge", "m": "anh trai", "tip": "Hai 口 miệng chồng nhau: anh hay dặn dò em."}, {"h": "姐姐", "p": "jiějie", "m": "chị gái", "tip": "女 phụ nữ bên trái: chị là nữ, lớn hơn mình."}, {"h": "弟弟", "p": "dìdi", "m": "em trai", "tip": "Nhớ cặp: 哥哥 anh – 弟弟 em trai."}, {"h": "妹妹", "p": "mèimei", "m": "em gái", "tip": "女 phụ nữ + 未 chưa: em gái còn bé, chưa lớn."}, {"h": "儿子", "p": "érzi", "m": "con trai", "tip": "儿 con + 子 con: con là nam."}, {"h": "女儿", "p": "nǚ'ér", "m": "con gái", "tip": "女 nữ + 儿 con: con là nữ."}, {"h": "孙子", "p": "sūnzi", "m": "cháu trai (nội)", "tip": "孙 có 子 con ở bên phải: con của con là cháu."}, {"h": "孙女", "p": "sūnnǚ", "m": "cháu gái (nội)", "tip": "孙 cháu + 女 nữ: cháu gái."}, {"h": "姨妈", "p": "yímā", "m": "dì (em/chị của mẹ)", "tip": "姨 có 女: dì là phụ nữ bên mẹ."}, {"h": "有", "p": "yǒu", "m": "có", "tip": "有口人: nhà có mấy miệng ăn?"}, {"h": "没有", "p": "méiyǒu", "m": "không có", "tip": "没 + 有: phủ định của “có” là 没有, không dùng 不有."}, {"h": "口", "p": "kǒu", "m": "miệng; khẩu (người trong nhà)", "tip": "Hình cái miệng vuông: đếm người trong nhà bằng 口."}, {"h": "这", "p": "zhè", "m": "này, đây", "tip": "这 là gần: cái này, người này."}, {"h": "那", "p": "nà", "m": "kia, đó", "tip": "那 là xa: cái kia, người kia. Cặp 这–那."}, {"h": "呢", "p": "ne", "m": "còn… thì sao? (hỏi lại)", "tip": "你呢? Còn bạn thì sao?"}]}, {"id": "t3tg", "name": "Tuần 3 · Thời gian", "words": [{"h": "时间", "p": "shíjiān", "m": "thời gian", "tip": "时 có 日 mặt trời: thời gian đo bằng mặt trời."}, {"h": "年", "p": "nián", "m": "năm", "tip": "Nhớ trục thời gian: 年 năm → 月 tháng → 日 ngày."}, {"h": "月", "p": "yuè", "m": "tháng; mặt trăng", "tip": "Hình trăng khuyết: một vòng trăng là một tháng."}, {"h": "日", "p": "rì", "m": "ngày; mặt trời", "tip": "Hình mặt trời có vạch giữa: một ngày."}, {"h": "号", "p": "hào", "m": "số; ngày (trong tháng)", "tip": "三号 ngày 3, 五号 ngày 5: hỏi ngày dùng 几号."}, {"h": "星期", "p": "xīngqī", "m": "tuần; thứ (trong tuần)", "tip": "星 sao + 期 kỳ: 星期一 thứ Hai… 星期日 Chủ nhật."}, {"h": "周末", "p": "zhōumò", "m": "cuối tuần", "tip": "周 tuần + 末 cuối (ngọn cây): cuối của tuần."}, {"h": "前天", "p": "qiántiān", "m": "hôm kia", "tip": "前 trước + 天 ngày: ngày trước của hôm qua."}, {"h": "昨天", "p": "zuótiān", "m": "hôm qua", "tip": "昨 có 日: ngày đã qua."}, {"h": "今天", "p": "jīntiān", "m": "hôm nay", "tip": "今 nay + 天 ngày."}, {"h": "明天", "p": "míngtiān", "m": "ngày mai", "tip": "明 sáng (日+月): ngày sáng tiếp theo."}, {"h": "后天", "p": "hòutiān", "m": "ngày kia", "tip": "后 sau + 天 ngày: ngày sau của ngày mai."}, {"h": "去年", "p": "qùnián", "m": "năm ngoái", "tip": "去 đã đi qua + 年 năm."}, {"h": "今年", "p": "jīnnián", "m": "năm nay", "tip": "今 nay + 年 năm."}, {"h": "明年", "p": "míngnián", "m": "năm sau", "tip": "明 tới/sáng + 年 năm."}, {"h": "生日", "p": "shēngrì", "m": "sinh nhật", "tip": "生 sinh ra + 日 ngày: ngày mình sinh ra."}, {"h": "什么时候", "p": "shénme shíhou", "m": "khi nào, lúc nào", "tip": "什么 gì + 时候 lúc: “lúc gì?” = khi nào."}, {"h": "早上", "p": "zǎoshang", "m": "buổi sáng sớm", "tip": "早 có 日 mặt trời mới nhú trên cây."}, {"h": "上午", "p": "shàngwǔ", "m": "buổi sáng", "tip": "上 trên + 午 trưa: trước giờ trưa là 上午."}, {"h": "中午", "p": "zhōngwǔ", "m": "buổi trưa", "tip": "中 giữa + 午: giữa ngày."}, {"h": "下午", "p": "xiàwǔ", "m": "buổi chiều", "tip": "下 dưới/sau + 午 trưa: sau giờ trưa."}, {"h": "晚上", "p": "wǎnshang", "m": "buổi tối", "tip": "晚 có 日 đã muộn: trời tối."}, {"h": "夜晚", "p": "yèwǎn", "m": "ban đêm", "tip": "夜 đêm + 晚 muộn."}, {"h": "晚安", "p": "wǎn'ān", "m": "chúc ngủ ngon", "tip": "晚 tối + 安 yên: đêm yên giấc."}, {"h": "点", "p": "diǎn", "m": "giờ (điểm giờ)", "tip": "三点 3 giờ, 八点 8 giờ: hỏi giờ 现在几点?"}, {"h": "分", "p": "fēn", "m": "phút", "tip": "八 tách + 刀 dao cắt: cắt giờ thành phút."}, {"h": "秒", "p": "miǎo", "m": "giây", "tip": "禾 lúa + 少 ít: khoảng thời gian ít nhất."}, {"h": "半", "p": "bàn", "m": "rưỡi, một nửa", "tip": "三点半 3 giờ rưỡi."}, {"h": "差", "p": "chà", "m": "kém, thiếu", "tip": "差五分 tám giờ kém năm: 差 = còn thiếu."}, {"h": "刻", "p": "kè", "m": "khắc (15 phút)", "tip": "一刻 một khắc = 15 phút."}, {"h": "现在", "p": "xiànzài", "m": "bây giờ, hiện tại", "tip": "现 hiện + 在 ở: đang hiện diện lúc này."}, {"h": "几", "p": "jǐ", "m": "mấy (số nhỏ)", "tip": "几点 mấy giờ, 几号 ngày mấy, 几口人 mấy người."}]}, {"id": "t4", "name": "Tuần 4 · Quốc gia & Ngôn ngữ", "words": [{"h": "国家", "p": "guójiā", "m": "quốc gia, đất nước", "tip": "国 có khung bao quanh ngọc: nước; 家 nhà: nước là nhà lớn."}, {"h": "越南", "p": "Yuènán", "m": "Việt Nam", "tip": "越 vượt + 南 nam: nước ở phía nam."}, {"h": "中国", "p": "Zhōngguó", "m": "Trung Quốc", "tip": "中 giữa + 国 nước: nước ở giữa."}, {"h": "美国", "p": "Měiguó", "m": "nước Mỹ", "tip": "美 đẹp + 国 nước."}, {"h": "英国", "p": "Yīngguó", "m": "nước Anh", "tip": "英 anh hùng/hoa + 国 nước."}, {"h": "泰国", "p": "Tàiguó", "m": "Thái Lan", "tip": "泰 thái bình + 国 nước."}, {"h": "法国", "p": "Fǎguó", "m": "nước Pháp", "tip": "法 pháp luật + 国 nước."}, {"h": "德国", "p": "Déguó", "m": "nước Đức", "tip": "德 đức hạnh + 国 nước."}, {"h": "韩国", "p": "Hánguó", "m": "Hàn Quốc", "tip": "韩 + 国 nước."}, {"h": "日本", "p": "Rìběn", "m": "Nhật Bản", "tip": "日 mặt trời + 本 gốc: gốc của mặt trời mọc."}, {"h": "印度", "p": "Yìndù", "m": "Ấn Độ", "tip": "Ấn Độ phiên âm: 印度."}, {"h": "台湾", "p": "Táiwān", "m": "Đài Loan", "tip": "台 đài + 湾 vịnh (có bộ 氵 nước)."}, {"h": "哪", "p": "nǎ", "m": "nào (hỏi lựa chọn)", "tip": "哪国人 người nước nào?"}, {"h": "语言", "p": "yǔyán", "m": "ngôn ngữ", "tip": "语 và 言 đều liên quan lời nói (bộ 讠/言)."}, {"h": "说", "p": "shuō", "m": "nói", "tip": "讠 lời nói + 兑: mở miệng nói."}, {"h": "写", "p": "xiě", "m": "viết", "tip": "Trên có 宀 mái: ngồi trong nhà viết chữ."}, {"h": "读", "p": "dú", "m": "đọc", "tip": "讠 lời nói: đọc thành tiếng."}, {"h": "学习", "p": "xuéxí", "m": "học tập", "tip": "学 học + 习 luyện: học rồi luyện mới nhớ."}, {"h": "怎么", "p": "zěnme", "m": "thế nào, làm sao", "tip": "怎么说? Nói thế nào? 怎么写? Viết thế nào?"}, {"h": "请", "p": "qǐng", "m": "mời, xin (lịch sự)", "tip": "请坐 mời ngồi, 请进 mời vào."}, {"h": "请问", "p": "qǐngwèn", "m": "xin hỏi", "tip": "请 xin + 问 hỏi: mở đầu câu hỏi lịch sự."}, {"h": "同学", "p": "tóngxué", "m": "bạn học", "tip": "同 cùng + 学 học: cùng học một lớp."}, {"h": "同事", "p": "tóngshì", "m": "đồng nghiệp", "tip": "同 cùng + 事 việc: cùng làm một việc."}, {"h": "同屋", "p": "tóngwū", "m": "bạn cùng phòng", "tip": "同 cùng + 屋 phòng: cùng ở một phòng."}, {"h": "朋友", "p": "péngyou", "m": "bạn bè", "tip": "朋 hai mặt trăng sát nhau: bạn thân như hình với bóng."}, {"h": "女朋友", "p": "nǚ péngyou", "m": "bạn gái", "tip": "女 nữ + 朋友 bạn."}, {"h": "男朋友", "p": "nán péngyou", "m": "bạn trai", "tip": "男 nam (田 ruộng + 力 sức) + 朋友 bạn."}]}, {"id": "t5", "name": "Tuần 5 · Nghề nghiệp", "words": [{"h": "学生", "p": "xuésheng", "m": "học sinh", "tip": "学 học + 生 người sinh ra để học."}, {"h": "大学生", "p": "dàxuéshēng", "m": "sinh viên đại học", "tip": "大 lớn + 学生 học sinh: học sinh “lớn” ở đại học."}, {"h": "医生", "p": "yīshēng", "m": "bác sĩ", "tip": "医 chữa bệnh + 生: người chữa bệnh."}, {"h": "律师", "p": "lǜshī", "m": "luật sư", "tip": "律 luật + 师 thầy: thầy về luật."}, {"h": "职员", "p": "zhíyuán", "m": "nhân viên", "tip": "职 chức vụ + 员 thành viên."}, {"h": "工人", "p": "gōngrén", "m": "công nhân", "tip": "工 công việc + 人 người."}, {"h": "农民", "p": "nóngmín", "m": "nông dân", "tip": "农 nông nghiệp + 民 dân."}, {"h": "护士", "p": "hùshi", "m": "y tá, điều dưỡng", "tip": "护 bảo vệ/chăm sóc + 士 người có nghề."}, {"h": "警察", "p": "jǐngchá", "m": "cảnh sát", "tip": "警 cảnh giác + 察 xét: người canh giữ, xét hỏi."}, {"h": "工作", "p": "gōngzuò", "m": "công việc; làm việc", "tip": "工 việc + 作 làm."}, {"h": "做", "p": "zuò", "m": "làm", "tip": "亻 người + 故: người bắt tay làm."}, {"h": "吗", "p": "ma", "m": "à? (hỏi có/không)", "tip": "Cuối câu thêm 吗 là thành câu hỏi: 你好吗?"}, {"h": "吧", "p": "ba", "m": "nhé, đi (đề nghị)", "tip": "走吧 đi nhé, 好吧 được nhé."}, {"h": "不是", "p": "bú shì", "m": "không phải", "tip": "不 không + 是 là: phủ định của 是."}]}, {"id": "t6", "name": "Tuần 6 · Ẩm thực & Tiền", "words": [{"h": "水果", "p": "shuǐguǒ", "m": "trái cây", "tip": "水 nước + 果 quả trên cây: trái mọng nước."}, {"h": "苹果", "p": "píngguǒ", "m": "quả táo", "tip": "苹 đội 艹 lá trên đầu + 果 quả."}, {"h": "芒果", "p": "mángguǒ", "m": "quả xoài", "tip": "芒 cũng đội 艹 lá, phần dưới khác táo."}, {"h": "西瓜", "p": "xīguā", "m": "dưa hấu", "tip": "瓜 hình quả dưa trên giàn: dưa to nhất họ 瓜."}, {"h": "食物", "p": "shíwù", "m": "thức ăn, thực phẩm", "tip": "食 ăn + 物 đồ vật: đồ vật để ăn."}, {"h": "面包", "p": "miànbāo", "m": "bánh mì", "tip": "面 bột mì + 包 gói bọc: bột gói thành ổ."}, {"h": "面条", "p": "miàntiáo", "m": "mì sợi", "tip": "面 mì + 条 sợi dài."}, {"h": "米饭", "p": "mǐfàn", "m": "cơm trắng", "tip": "米 hạt gạo + 饭 bữa ăn (bộ 饣)."}, {"h": "米粉", "p": "mǐfěn", "m": "bún, phở (sợi gạo)", "tip": "米 gạo + 粉 bột: gạo xay bột kéo sợi."}, {"h": "包子", "p": "bāozi", "m": "bánh bao", "tip": "包 bọc kín nhân + 子 nhỏ."}, {"h": "汉堡", "p": "hànbǎo", "m": "bánh hamburger", "tip": "Phiên âm ham-burger, xếp tầng như tháp 堡."}, {"h": "饺子", "p": "jiǎozi", "m": "sủi cảo, bánh chẻo", "tip": "Bộ 饣 ăn + 交 hai mép gấp giao nhau ôm nhân."}, {"h": "比萨", "p": "bǐsà", "m": "bánh pizza", "tip": "Phiên âm pizza: nhớ mặt chữ 比 + 萨."}, {"h": "鸡蛋", "p": "jīdàn", "m": "trứng gà", "tip": "鸡 có 鸟 chim bên phải: chim gà đẻ 蛋 trứng."}, {"h": "饼干", "p": "bǐnggān", "m": "bánh quy", "tip": "饼 bánh (bộ 饣) + 干 khô: bánh khô giòn."}, {"h": "块", "p": "kuài", "m": "đồng (tệ, khẩu ngữ)", "tip": "Một “cục” tiền: 三块 ba đồng."}, {"h": "毛", "p": "máo", "m": "hào (1/10 tệ, khẩu ngữ)", "tip": "Tiền nhỏ như sợi lông 毛."}, {"h": "元", "p": "yuán", "m": "tệ, đồng (đơn vị tiền)", "tip": "Đơn vị tiền viết trên bảng giá."}, {"h": "角", "p": "jiǎo", "m": "hào (1/10 tệ)", "tip": "Hình chiếc sừng: góc tiền nhỏ."}, {"h": "分", "p": "fēn", "m": "xu (1/100 tệ)", "tip": "Cắt nhỏ nhất: 1元 = 10角 = 100分."}, {"h": "现金", "p": "xiànjīn", "m": "tiền mặt", "tip": "现 hiện ngay + 金 vàng: vàng cầm trên tay."}, {"h": "饮料", "p": "yǐnliào", "m": "đồ uống", "tip": "饮 uống (bộ 饣) + 料 nguyên liệu pha."}, {"h": "果汁", "p": "guǒzhī", "m": "nước ép trái cây", "tip": "果 quả + 汁 có bộ 氵 nước."}, {"h": "水", "p": "shuǐ", "m": "nước", "tip": "Dòng nước giữa, tia bắn hai bên."}, {"h": "茶", "p": "chá", "m": "trà, chè", "tip": "艹 lá + 人 người + 木 cây: người hái lá pha trà."}, {"h": "咖啡", "p": "kāfēi", "m": "cà phê", "tip": "Cả hai chữ có 口 miệng, phiên âm coffee."}, {"h": "牛奶", "p": "niúnǎi", "m": "sữa bò", "tip": "牛 đầu bò có sừng + 奶 sữa (bộ 女)."}, {"h": "珍珠奶茶", "p": "zhēnzhū nǎichá", "m": "trà sữa trân châu", "tip": "珍珠 ngọc trai + 奶茶 trà sữa: viên tròn như ngọc."}, {"h": "酒", "p": "jiǔ", "m": "rượu", "tip": "Bộ 氵 nước + 酉 bình rượu cổ."}, {"h": "啤酒", "p": "píjiǔ", "m": "bia", "tip": "啤 có 口 miệng, phiên âm beer + 酒 rượu."}, {"h": "钱", "p": "qián", "m": "tiền", "tip": "Bộ 钅 kim loại: tiền đúc bằng kim loại."}, {"h": "贵", "p": "guì", "m": "đắt; quý", "tip": "Dưới có 贝 vỏ sò (tiền cổ) nên đắt, quý."}, {"h": "便宜", "p": "piányi", "m": "rẻ", "tip": "便 tiện + 宜 vừa: giá vừa túi tiền là rẻ."}, {"h": "太…了", "p": "tài…le", "m": "quá… rồi", "tip": "太 = 大 thêm một chấm, lớn quá mức: 太贵了 quá đắt rồi."}]}, {"id": "t7", "name": "Tuần 7 · Địa điểm & Phương hướng", "words": [{"h": "地方", "p": "dìfang", "m": "nơi chốn, địa phương", "tip": "地 có 土 đất + 方 phương hướng."}, {"h": "饭馆", "p": "fànguǎn", "m": "quán ăn, nhà hàng nhỏ", "tip": "饭 và 馆 đều có bộ 饣 ăn."}, {"h": "食堂", "p": "shítáng", "m": "nhà ăn, căng tin", "tip": "食 ăn + 堂 nhà lớn: nhà lớn ăn chung."}, {"h": "公司", "p": "gōngsī", "m": "công ty", "tip": "公 chung + 司 quản lý việc chung."}, {"h": "公园", "p": "gōngyuán", "m": "công viên", "tip": "公 chung + 园 vườn có khung bao: vườn của chung."}, {"h": "学校", "p": "xuéxiào", "m": "trường học", "tip": "学 học + 校 có 木 cây trong sân trường."}, {"h": "超市", "p": "chāoshì", "m": "siêu thị", "tip": "超 vượt trội + 市 chợ: chợ to hơn chợ thường."}, {"h": "医院", "p": "yīyuàn", "m": "bệnh viện", "tip": "医 chữa bệnh + 院 viện."}, {"h": "银行", "p": "yínháng", "m": "ngân hàng", "tip": "银 có 钅 bạc + 行 hàng (đọc háng): nơi giữ tiền."}, {"h": "图书馆", "p": "túshūguǎn", "m": "thư viện", "tip": "图 tranh + 书 sách + 馆 nhà chứa: nhà chứa sách."}, {"h": "楼", "p": "lóu", "m": "tòa nhà, lầu, tầng", "tip": "Bộ 木 gỗ: nhà cao tầng xưa làm bằng gỗ."}, {"h": "运动场", "p": "yùndòngchǎng", "m": "sân vận động", "tip": "运动 vận động + 场 sân đất."}, {"h": "体育馆", "p": "tǐyùguǎn", "m": "nhà thi đấu thể dục", "tip": "体 thân thể + 育 nuôi dạy + 馆 nhà."}, {"h": "商店", "p": "shāngdiàn", "m": "cửa hàng", "tip": "商 buôn bán + 店 nhà (mái 广)."}, {"h": "去", "p": "qù", "m": "đi", "tip": "Người cất bước rời chỗ đứng."}, {"h": "在", "p": "zài", "m": "ở, tại", "tip": "Có 土 đất dưới: đang có mặt trên mảnh đất này."}, {"h": "住", "p": "zhù", "m": "sống ở, ở", "tip": "亻 người + 主 chủ: người làm chủ chỗ ở."}, {"h": "东", "p": "dōng", "m": "phía đông", "tip": "Mặt trời mọc sau tán cây phía đông. Lưu ý 东西 dōngxi = đồ vật."}, {"h": "西", "p": "xī", "m": "phía tây", "tip": "Hướng mặt trời lặn."}, {"h": "南", "p": "nán", "m": "phía nam", "tip": "Vòng la bàn: đông – nam – tây – bắc."}, {"h": "北", "p": "běi", "m": "phía bắc", "tip": "Hai người quay lưng tránh gió lạnh phương bắc."}, {"h": "里", "p": "lǐ", "m": "bên trong", "tip": "田 ruộng + 土 đất: trong lòng đất."}, {"h": "外", "p": "wài", "m": "bên ngoài", "tip": "Ngược với 里 trong."}, {"h": "前", "p": "qián", "m": "phía trước", "tip": "Đi trước mở đường."}, {"h": "后", "p": "hòu", "m": "phía sau", "tip": "Ngược với 前 trước."}, {"h": "左", "p": "zuǒ", "m": "bên trái", "tip": "左 không có 口: tay trái."}, {"h": "右", "p": "yòu", "m": "bên phải", "tip": "右 có 口 miệng: tay phải cầm đũa đưa cơm vào miệng."}, {"h": "上", "p": "shàng", "m": "trên, phía trên", "tip": "Nét ngắn nằm trên vạch ngang."}, {"h": "下", "p": "xià", "m": "dưới, phía dưới", "tip": "Nét ngắn nằm dưới vạch ngang."}, {"h": "旁边", "p": "pángbiān", "m": "bên cạnh", "tip": "旁 bên + 边 mép đường."}, {"h": "面", "p": "miàn", "m": "mặt, phía", "tip": "前面 phía trước, 后面 phía sau, 里面 bên trong."}, {"h": "附近", "p": "fùjìn", "m": "gần đây, lân cận", "tip": "近 có 辶 bước tới: bước vài bước là tới."}, {"h": "向", "p": "xiàng", "m": "hướng, về phía", "tip": "Quay mặt hướng về một phía."}, {"h": "往", "p": "wǎng", "m": "đi về phía", "tip": "彳 bước chân hướng về phía chính."}, {"h": "拐", "p": "guǎi", "m": "rẽ, quẹo", "tip": "扌 tay lái rẽ sang phía khác: 左拐 rẽ trái."}, {"h": "猫", "p": "māo", "m": "con mèo", "tip": "犭 thú + 苗 gợi âm miêu: thú kêu meo meo."}, {"h": "狗", "p": "gǒu", "m": "con chó", "tip": "犭 thú + 句 gợi âm cẩu: thú giữ nhà."}, {"h": "桌子", "p": "zhuōzi", "m": "cái bàn", "tip": "桌 có 木 gỗ ở dưới làm chân bàn."}, {"h": "椅子", "p": "yǐzi", "m": "cái ghế", "tip": "木 gỗ + 奇: ghế gỗ có lưng tựa."}]}, {"id": "t9", "name": "Tuần 9 · Thời tiết & Lễ hội", "words": [{"h": "天气", "p": "tiānqì", "m": "thời tiết", "tip": "天 trời + 气 khí: khí của trời."}, {"h": "太阳", "p": "tàiyáng", "m": "mặt trời", "tip": "太 to quá + 阳 dương: to nhất bầu trời."}, {"h": "月亮", "p": "yuèliang", "m": "mặt trăng", "tip": "月 trăng + 亮 sáng."}, {"h": "星", "p": "xīng", "m": "ngôi sao", "tip": "日 mặt trời trên 生: sao sinh ra từ ánh sáng. Thường nói 星星."}, {"h": "热", "p": "rè", "m": "nóng", "tip": "Dưới có 灬 lửa: nóng như lửa."}, {"h": "冷", "p": "lěng", "m": "lạnh", "tip": "Bộ 冫 hai chấm băng bên trái."}, {"h": "下雨", "p": "xiàyǔ", "m": "trời mưa", "tip": "下 rơi xuống + 雨 mưa."}, {"h": "下雪", "p": "xiàxuě", "m": "tuyết rơi", "tip": "下 rơi + 雪 tuyết (雨 trên đầu)."}, {"h": "多云", "p": "duōyún", "m": "nhiều mây", "tip": "多 nhiều + 云 mây."}, {"h": "晴天", "p": "qíngtiān", "m": "trời nắng, trời trong", "tip": "晴 có 日 mặt trời ló ra."}, {"h": "阴天", "p": "yīntiān", "m": "trời âm u", "tip": "阴 có 阝 đồi che mặt trời."}, {"h": "刮风", "p": "guā fēng", "m": "gió thổi", "tip": "刮 quét + 风 gió: gió quét qua mặt."}, {"h": "有雾", "p": "yǒu wù", "m": "có sương mù", "tip": "雾 có 雨 mưa trên đầu: mưa bụi mờ."}, {"h": "预报", "p": "yùbào", "m": "dự báo (thời tiết)", "tip": "预 trước + 报 báo tin: báo trước."}, {"h": "季节", "p": "jìjié", "m": "mùa", "tip": "季 mùa vụ + 节 tiết: từng đốt thời gian trong năm."}, {"h": "春", "p": "chūn", "m": "mùa xuân", "tip": "Cỏ cây đâm chồi, 日 mặt trời ấm dần."}, {"h": "夏", "p": "xià", "m": "mùa hè", "tip": "Người đội nắng giữa trời hè."}, {"h": "秋", "p": "qiū", "m": "mùa thu", "tip": "禾 lúa chín + 火 lửa: lúa vàng như lửa."}, {"h": "冬", "p": "dōng", "m": "mùa đông", "tip": "Hai chấm băng ở dưới: đông đóng băng."}, {"h": "气候", "p": "qìhòu", "m": "khí hậu", "tip": "气 khí trời theo mùa."}, {"h": "节日", "p": "jiérì", "m": "ngày lễ", "tip": "节 tiết + 日 ngày."}, {"h": "元旦", "p": "Yuándàn", "m": "Tết Dương lịch (1/1)", "tip": "元 đầu tiên + 旦 mặt trời mọc trên chân trời."}, {"h": "春节", "p": "Chūnjié", "m": "Tết Nguyên đán", "tip": "春 xuân + 节 lễ: lễ đón xuân."}, {"h": "国庆节", "p": "Guóqìngjié", "m": "Quốc khánh", "tip": "国 nước + 庆 mừng + 节 lễ."}, {"h": "中秋节", "p": "Zhōngqiūjié", "m": "Tết Trung thu", "tip": "中 giữa + 秋 thu: rằm giữa mùa thu."}, {"h": "端午节", "p": "Duānwǔjié", "m": "Tết Đoan ngọ", "tip": "端 đầu + 午 trưa (5/5 âm lịch)."}, {"h": "圣诞节", "p": "Shèngdànjié", "m": "Lễ Giáng sinh", "tip": "圣 thánh + 诞 sinh ra."}, {"h": "情人节", "p": "Qíngrénjié", "m": "Lễ tình nhân", "tip": "情 tình cảm có 心 tim + 人 người."}]}, {"id": "t10", "name": "Tuần 10 · Hoạt động thường nhật", "words": [{"h": "刷牙", "p": "shuāyá", "m": "đánh răng", "tip": "刷 chải + 牙 răng."}, {"h": "做饭", "p": "zuòfàn", "m": "nấu cơm", "tip": "做 làm + 饭 cơm (bộ 饣)."}, {"h": "做菜", "p": "zuòcài", "m": "nấu món ăn", "tip": "做 làm + 菜 rau/món (艹 trên đầu)."}, {"h": "打电话", "p": "dǎ diànhuà", "m": "gọi điện thoại", "tip": "打 bấm + 电话 điện thoại."}, {"h": "接电话", "p": "jiē diànhuà", "m": "nghe, nhận điện thoại", "tip": "接 có 扌 tay: đưa tay nhận cuộc gọi."}, {"h": "总是", "p": "zǒngshì", "m": "luôn luôn", "tip": "Lúc nào cũng vậy."}, {"h": "常常", "p": "chángcháng", "m": "thường thường", "tip": "常 lặp hai lần: thường xuyên."}, {"h": "经常", "p": "jīngcháng", "m": "thường xuyên", "tip": "经 trải qua + 常 thường."}, {"h": "偶尔", "p": "ǒu'ěr", "m": "thỉnh thoảng", "tip": "偶 ngẫu nhiên: lâu lâu mới gặp."}, {"h": "从来", "p": "cónglái", "m": "từ trước đến nay", "tip": "Thường đi với 不/没: 从来没… chưa từng…"}, {"h": "先", "p": "xiān", "m": "trước (làm trước)", "tip": "Người đi trước dẫn đầu: 先…然后… trước… sau đó…"}, {"h": "然后", "p": "ránhòu", "m": "sau đó", "tip": "然 như vậy + 后 sau."}, {"h": "对……感兴趣", "p": "duì…gǎn xìngqù", "m": "có hứng thú với…", "tip": "感 có 心 tim: tim rung động là thích."}]}, {"id": "t11", "name": "Tuần 11 · Giao thông & Màu sắc", "words": [{"h": "交通工具", "p": "jiāotōng gōngjù", "m": "phương tiện giao thông", "tip": "交通 giao thông + 工具 công cụ."}, {"h": "汽车", "p": "qìchē", "m": "ô tô, xe hơi", "tip": "汽 hơi/khí + 车 xe."}, {"h": "火车", "p": "huǒchē", "m": "tàu hỏa", "tip": "火 lửa + 车 xe: xe lửa kéo toa."}, {"h": "摩托车", "p": "mótuōchē", "m": "xe máy", "tip": "Mượn âm motor + 车 xe."}, {"h": "电动车", "p": "diàndòngchē", "m": "xe điện", "tip": "电 điện + 动 chạy + 车 xe."}, {"h": "公交车", "p": "gōngjiāochē", "m": "xe buýt", "tip": "公 công cộng + 交 giao thông + 车 xe."}, {"h": "公共汽车", "p": "gōnggòng qìchē", "m": "xe buýt công cộng", "tip": "Cùng nghĩa 公交车, nói đầy đủ hơn."}, {"h": "出租车", "p": "chūzūchē", "m": "taxi", "tip": "出租 cho thuê + 车 xe: xe thuê theo chuyến."}, {"h": "自行车", "p": "zìxíngchē", "m": "xe đạp", "tip": "自 tự mình + 行 đi + 车 xe: tự đạp mà đi."}, {"h": "飞机", "p": "fēijī", "m": "máy bay", "tip": "飞 bay + 机 máy: máy biết bay."}, {"h": "船", "p": "chuán", "m": "thuyền, tàu", "tip": "Bộ 舟 thuyền bên trái."}, {"h": "辆", "p": "liàng", "m": "lượng từ cho xe", "tip": "Có bộ 车: 一辆车 một chiếc xe."}, {"h": "颜色", "p": "yánsè", "m": "màu sắc", "tip": "颜 diện mạo + 色 sắc."}, {"h": "白色", "p": "báisè", "m": "màu trắng", "tip": "白 trắng + 色 màu."}, {"h": "黑色", "p": "hēisè", "m": "màu đen", "tip": "黑 đen, dưới có 灬 lửa hun khói."}, {"h": "红色", "p": "hóngsè", "m": "màu đỏ", "tip": "红 có 纟 sợi tơ nhuộm đỏ."}, {"h": "黄色", "p": "huángsè", "m": "màu vàng", "tip": "黄 vàng + 色 màu (file tập viết ghi 黄颜色)."}, {"h": "蓝色", "p": "lánsè", "m": "màu xanh dương", "tip": "蓝 có 艹 cỏ nhuộm chàm."}, {"h": "绿色", "p": "lǜsè", "m": "màu xanh lá", "tip": "绿 có 纟 sợi tơ nhuộm xanh lá."}, {"h": "粉色", "p": "fěnsè", "m": "màu hồng", "tip": "粉 phấn bột hồng."}, {"h": "紫色", "p": "zǐsè", "m": "màu tím", "tip": "紫 có 糸 sợi chỉ nhuộm tím."}, {"h": "棕色", "p": "zōngsè", "m": "màu nâu", "tip": "棕 có 木 cây: màu vỏ cây."}, {"h": "灰色", "p": "huīsè", "m": "màu xám", "tip": "灰 tro: lửa cháy thành tro xám."}, {"h": "橙色", "p": "chéngsè", "m": "màu cam", "tip": "橙 có 木 cây cam: màu quả cam."}, {"h": "站", "p": "zhàn", "m": "trạm; đứng", "tip": "立 đứng + 占 chiếm chỗ: 车站 trạm xe."}, {"h": "坐", "p": "zuò", "m": "ngồi; đi (phương tiện)", "tip": "Hai người ngồi trên 土 đất: 坐公交车 đi xe buýt."}, {"h": "开", "p": "kāi", "m": "lái (xe); mở", "tip": "Hai tay mở cửa: 开车 lái xe."}, {"h": "寄", "p": "jì", "m": "gửi (thư, đồ)", "tip": "宀 mái nhà: gửi đồ về nhà."}, {"h": "停", "p": "tíng", "m": "dừng, đỗ (xe)", "tip": "亻 người dừng nghỉ ở 亭 đình."}]}], "sentences": [{"zh": "你好！老师好！", "py": "Nǐ hǎo! Lǎoshī hǎo!", "vi": "Xin chào! Em chào thầy/cô ạ!"}, {"zh": "你叫什么名字？", "py": "Nǐ jiào shénme míngzi?", "vi": "Bạn tên là gì?"}, {"zh": "我很高兴认识你。", "py": "Wǒ hěn gāoxìng rènshi nǐ.", "vi": "Tôi rất vui được quen bạn."}, {"zh": "你的电话号码是多少？", "py": "Nǐ de diànhuà hàomǎ shì duōshǎo?", "vi": "Số điện thoại của bạn là bao nhiêu?"}, {"zh": "这是我的妈妈。", "py": "Zhè shì wǒ de māma.", "vi": "Đây là mẹ của tôi."}, {"zh": "你家有几口人？", "py": "Nǐ jiā yǒu jǐ kǒu rén?", "vi": "Nhà bạn có mấy người?"}, {"zh": "他是我的哥哥。", "py": "Tā shì wǒ de gēge.", "vi": "Anh ấy là anh trai của tôi."}, {"zh": "今天星期几？", "py": "Jīntiān xīngqī jǐ?", "vi": "Hôm nay là thứ mấy?"}, {"zh": "现在几点？", "py": "Xiànzài jǐ diǎn?", "vi": "Bây giờ là mấy giờ?"}, {"zh": "明天是我的生日。", "py": "Míngtiān shì wǒ de shēngrì.", "vi": "Ngày mai là sinh nhật của tôi."}, {"zh": "现在是上午。", "py": "Xiànzài shì shàngwǔ.", "vi": "Bây giờ là buổi sáng."}, {"zh": "你是哪国人？", "py": "Nǐ shì nǎ guó rén?", "vi": "Bạn là người nước nào?"}, {"zh": "我是越南人。", "py": "Wǒ shì Yuènán rén.", "vi": "Tôi là người Việt Nam."}, {"zh": "请问，你学习什么语言？", "py": "Qǐngwèn, nǐ xuéxí shénme yǔyán?", "vi": "Xin hỏi, bạn học ngôn ngữ gì?"}, {"zh": "他是我的同学。", "py": "Tā shì wǒ de tóngxué.", "vi": "Anh ấy là bạn học của tôi."}, {"zh": "你做什么工作？", "py": "Nǐ zuò shénme gōngzuò?", "vi": "Bạn làm nghề gì?"}, {"zh": "我是学生。", "py": "Wǒ shì xuésheng.", "vi": "Tôi là học sinh."}, {"zh": "她是医生吗？", "py": "Tā shì yīshēng ma?", "vi": "Cô ấy là bác sĩ phải không?"}, {"zh": "他不是老师，他是警察。", "py": "Tā bú shì lǎoshī, tā shì jǐngchá.", "vi": "Anh ấy không phải giáo viên, anh ấy là cảnh sát."}, {"zh": "这太贵了。", "py": "Zhè tài guì le.", "vi": "Cái này đắt quá rồi."}, {"zh": "珍珠奶茶多少钱？", "py": "Zhēnzhū nǎichá duōshǎo qián?", "vi": "Trà sữa trân châu bao nhiêu tiền?"}, {"zh": "学校在附近。", "py": "Xuéxiào zài fùjìn.", "vi": "Trường học ở gần đây."}, {"zh": "猫在桌子下面。", "py": "Māo zài zhuōzi xiàmiàn.", "vi": "Con mèo ở dưới cái bàn."}, {"zh": "往前走，左拐。", "py": "Wǎng qián zǒu, zuǒ guǎi.", "vi": "Đi thẳng về trước, rẽ trái. (走 = đi bộ, từ mở rộng)"}, {"zh": "今天天气很好。", "py": "Jīntiān tiānqì hěn hǎo.", "vi": "Hôm nay thời tiết rất đẹp."}, {"zh": "今天下雨。", "py": "Jīntiān xiàyǔ.", "vi": "Hôm nay trời mưa."}, {"zh": "夏天很热，冬天很冷。", "py": "Xiàtiān hěn rè, dōngtiān hěn lěng.", "vi": "Mùa hè rất nóng, mùa đông rất lạnh."}, {"zh": "我先刷牙，然后做饭。", "py": "Wǒ xiān shuāyá, ránhòu zuòfàn.", "vi": "Tôi đánh răng trước, sau đó nấu cơm."}, {"zh": "我常常打电话。", "py": "Wǒ chángcháng dǎ diànhuà.", "vi": "Tôi thường gọi điện thoại."}, {"zh": "我坐公交车去学校。", "py": "Wǒ zuò gōngjiāochē qù xuéxiào.", "vi": "Tôi đi xe buýt đến trường."}, {"zh": "这辆车是红色的。", "py": "Zhè liàng chē shì hóngsè de.", "vi": "Chiếc xe này màu đỏ."}], "blocks": [{"h": "人", "p": "rén", "m": "người", "tip": "Người đứng dang chân: 工人 công nhân, 农民 nông dân. Dạng đứng bên trái là 亻: 你, 他, 住, 做."}, {"h": "口", "p": "kǒu", "m": "miệng", "tip": "Cái miệng vuông: 叫 gọi, 吗, 呢, 咖啡 cà phê (miệng nhấp), đếm người nhà 几口人."}, {"h": "女", "p": "nǚ", "m": "phụ nữ", "tip": "Thấy 女 là liên quan nữ: 她 cô ấy, 妈妈, 姐姐, 妹妹, 奶奶, 好 (女+子)."}, {"h": "子", "p": "zǐ", "m": "con, đứa trẻ", "tip": "儿子, 女儿, 孙子, 包子, 饺子, 桌子, 椅子: 子 ở cuối thường là “cái nhỏ/con”."}, {"h": "心", "p": "xīn", "m": "trái tim", "tip": "您 = 你 + 心 (kính trọng), 情 tình cảm, 感 cảm thấy: tim ở đâu, cảm xúc ở đó."}, {"h": "日", "p": "rì", "m": "mặt trời, ngày", "tip": "生日, 明天 (明 = 日+月 sáng), 晴 trời nắng, 晚 buổi tối, 昨 hôm qua."}, {"h": "月", "p": "yuè", "m": "mặt trăng, tháng", "tip": "月亮 mặt trăng, 明 sáng (日+月), 朋友 (朋 hai mặt trăng sát nhau)."}, {"h": "木", "p": "mù", "m": "cây, gỗ", "tip": "学校 (校 có 木), 椅子, 桌子, 棕色, 橙色: gỗ/cây ở đâu, 木 ở đó."}, {"h": "火", "p": "huǒ", "m": "lửa", "tip": "火车 tàu hỏa, 热 nóng (灬 lửa ở dưới), 秋 mùa thu (lúa vàng như lửa)."}, {"h": "水 / 氵", "p": "shuǐ", "m": "nước", "tip": "水果, 果汁, 酒, 汽 (汽车), 法 (法国), 湾 (台湾): ba chấm nước 氵 bên trái."}, {"h": "讠 / 言", "p": "yán", "m": "lời nói", "tip": "说 nói, 读 đọc, 语 ngôn ngữ, 请 mời, 谢…: bộ ngôn là miệng đang nói."}, {"h": "饣", "p": "shí", "m": "ăn uống", "tip": "饭 cơm, 饺子, 饼干, 饮料, 食堂, 饭馆, 馆: thấy 饣 là chuyện ăn."}, {"h": "艹", "p": "cǎo", "m": "cỏ, lá cây", "tip": "茶 trà, 苹果 táo, 芒果 xoài, 菜 rau, 蓝 xanh, 英 (英国): lá trên đầu."}, {"h": "车", "p": "chē", "m": "xe", "tip": "汽车, 火车, 摩托车, 自行车, 公交车, 辆 lượng từ xe: họ nhà xe."}, {"h": "国", "p": "guó", "m": "nước", "tip": "越南… à không, mẫu là X + 国: 中国, 美国, 英国, 泰国, 法国, 德国, 韩国."}, {"h": "家", "p": "jiā", "m": "nhà", "tip": "家庭 gia đình, 国家 quốc gia: mái nhà 宀 che chở bên trong."}], "rules": [{"t": "Mã 1 · Thêm 们 = số nhiều", "d": "我 tôi → 我们 chúng tôi · 你 bạn → 你们 các bạn · 他 anh ấy → 他们 họ. Chỉ dùng cho người, không dùng cho vật."}, {"t": "Mã 2 · Ba chữ tā", "d": "他 anh ấy (亻 người) · 她 cô ấy (女 nữ) · 它 nó (宀 mái nhà). Nghe giống hệt nhau, nhìn bộ thủ mới phân biệt được."}, {"t": "Mã 3 · 您 = 你 + 心", "d": "Thêm trái tim dưới chữ 你 thành 您 ngài: nói lịch sự với thầy cô, người lớn."}, {"t": "Mã 4 · 的 = của", "d": "我的 của tôi · 你的 của bạn · 老师的 của thầy/cô. Màu sắc cũng dùng 的: 红色的 màu đỏ."}, {"t": "Mã 5 · Hỏi bằng từ để hỏi", "d": "什么 cái gì · 多少 bao nhiêu · 几 mấy · 哪 nào · 怎么 thế nào · 什么时候 khi nào. Từ hỏi đứng đúng chỗ câu trả lời, không đảo lên đầu câu như tiếng Việt."}, {"t": "Mã 6 · 吗 và 呢", "d": "Thêm 吗 cuối câu: 你好吗? Bạn khỏe không? Thêm 呢 hỏi lại: 我很好，你呢? Tôi khỏe, còn bạn?"}, {"t": "Mã 7 · Lặp đôi cho thân mật", "d": "爸爸 ba · 妈妈 mẹ · 哥哥 anh · 姐姐 chị · 弟弟 em trai · 妹妹 em gái · 爷爷 ông · 奶奶 bà. Lặp chữ là gọi người nhà."}, {"t": "Mã 8 · Có / không có, là / không phải", "d": "有 có ↔ 没有 không có (không nói 不有). 是 là ↔ 不是 không phải."}, {"t": "Mã 9 · Thứ tự thời gian lớn → nhỏ", "d": "年 năm → 月 tháng → 日/号 ngày → 星期 thứ. Buổi: 早上 sáng sớm → 上午 sáng → 中午 trưa → 下午 chiều → 晚上 tối. Giờ: 点 giờ, 分 phút, 半 rưỡi, 差 kém, 刻 15 phút."}, {"t": "Mã 10 · Quốc gia + 语 = ngôn ngữ", "d": "中国 Trung Quốc → 中文 tiếng Trung · 英国 Anh → 英语 tiếng Anh · 越南 Việt Nam → 越南语 tiếng Việt. Hỏi: 你是哪国人? Bạn người nước nào?"}, {"t": "Mã 11 · 同 = cùng", "d": "同学 cùng học (bạn học) · 同事 cùng việc (đồng nghiệp) · 同屋 cùng phòng (bạn cùng phòng)."}, {"t": "Mã 12 · Họ nhà 车 và 色", "d": "Xe: 汽车 ô tô, 火车 tàu, 摩托车 xe máy, 自行车 xe đạp, 公交车 xe buýt — đều kết thúc bằng 车. Màu: X + 色 — 红色 đỏ, 蓝色 xanh dương, 绿色 xanh lá, 黄色 vàng…"}, {"t": "Mã 13 · Phương hướng ghép 面", "d": "前面 phía trước · 后面 phía sau · 上面 phía trên · 下面 phía dưới · 里面 bên trong · 外面 bên ngoài · 旁边 bên cạnh. Mẫu: 猫在桌子下面 mèo dưới bàn."}, {"t": "Mã 14 · Thanh điệu là nghĩa", "d": "mā mẹ (thanh 1 cao đều) · má? (thanh 2 lên) · mǎ ngựa (thanh 3 xuống-lên) · mà mắng (thanh 4 xuống mạnh). Đọc sai thanh là sai nghĩa: nghe kỹ rồi nhại theo nút loa."}]};
+const $=s=>document.querySelector(s);
+let topic='all';
+let S=JSON.parse(localStorage.getItem('zh_giaima')||'{}');
+S.xp=S.xp||0;S.streak=S.streak||0;S.last=S.last||'';S.best=S.best||null;S.known=S.known||[];
+function save(){localStorage.setItem('zh_giaima',JSON.stringify(S));renderStats();}
+function today(){return new Date().toISOString().slice(0,10);}
+function touchDay(){const t=today();if(S.last===t)return;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);S.streak=(S.last===y)?S.streak+1:1;S.last=t;}
+function addXP(n){touchDay();S.xp+=n;save();}
+function renderStats(){$('#stXp').textContent=S.xp;$('#stStreak').textContent=S.streak;$('#stBest').textContent=S.best===null?'–':S.best;}
+function words(){if(topic==='all')return DATA.topics.flatMap(t=>t.words);const t=DATA.topics.find(x=>x.id===topic);return t?t.words:[];}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function sample(a,n){return shuffle(a).slice(0,n);}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+let zhVoice=null;
+function pickVoice(){const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null;}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice;}
+function speak(text,slow){if(!('speechSynthesis' in window)){alert('Máy này chưa hỗ trợ đọc tiếng Trung. Em thử mở bằng Chrome nhé.');return;}
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text.replace(/…/g,''));u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=slow?0.55:0.85;speechSynthesis.speak(u);}
+/* topic chips */
+const chipsEl=$('#topicChips');
+function renderChips(){
+ let h='<button class="chip'+(topic==='all'?' on':'')+'" data-t="all">🌏 Tất cả</button>';
+ DATA.topics.forEach(t=>{h+='<button class="chip'+(topic===t.id?' on':'')+'" data-t="'+t.id+'">'+esc(t.name)+' ('+t.words.length+')</button>';});
+ chipsEl.innerHTML=h;
+ chipsEl.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{topic=c.dataset.t;renderChips();resetAll();});
+}
+/* tabs */
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));
+ ['giai','the','doc','nghe','viet','test'].forEach(k=>{$('#sec-'+k).hidden=(k!==b.dataset.tab);});
+});
+/* giai ma */
+function renderGiai(){
+ let h='<h2 class="sec">🧱 Viên gạch chữ Hán — nhìn bộ thủ đoán nghĩa</h2><div class="grid">';
+ DATA.blocks.forEach(b=>{h+='<div class="block"><div class="bh zh">'+esc(b.h)+'</div><div class="py" style="font-size:16px">'+esc(b.p)+'</div><div class="bm">'+esc(b.m)+'</div><div class="bt">'+esc(b.tip)+'</div></div>';});
+ h+='</div><h2 class="sec">🔑 14 mã giải mã — mẹo nhớ nhanh</h2>';
+ DATA.rules.forEach(r=>{h+='<div class="card rule"><h3>'+esc(r.t)+'</h3><p>'+esc(r.d)+'</p></div>';});
+ h+='<h2 class="sec">💬 Mẫu câu dùng ngay (bấm loa nghe – nhại theo)</h2>';
+ DATA.sentences.forEach((s,i)=>{h+='<div class="card"><div class="zh" style="font-size:26px;font-weight:700">'+esc(s.zh)+'</div><div style="color:#b45309;font-weight:600">'+esc(s.py)+'</div><div>'+esc(s.vi)+'</div><button class="btn gold" onclick="speak(DATA.sentences['+i+'].zh)">🔊 Nghe</button><button class="btn alt" onclick="speak(DATA.sentences['+i+'].zh,true)">🐢 Nghe chậm</button></div>';});
+ $('#sec-giai').innerHTML=h;
+}
+/* flashcards */
+let fc={list:[],i:0,flip:false};
+function renderThe(){
+ if(!fc.list.length)fc.list=shuffle(words());
+ const w=fc.list[fc.i%fc.list.length];const known=S.known.includes(w.h);
+ let h='<div class="card center"><div>Thẻ '+(fc.i%fc.list.length+1)+'/'+fc.list.length+(known?' · ✅ đã thuộc':'')+'</div>';
+ h+='<div class="big zh">'+esc(w.h)+'</div>';
+ if(fc.flip){h+='<div class="py">'+esc(w.p)+'</div><div class="mean">'+esc(w.m)+'</div><div class="tip" style="text-align:left">💡 '+esc(w.tip)+'</div>';}
+ else h+='<p>Đọc to chữ này, đoán nghĩa rồi bấm “Lật thẻ”.</p>';
+ h+='<div><button class="btn gold" id="fcSpeak">🔊 Nghe đọc</button><button class="btn" id="fcFlip">'+(fc.flip?'Úp thẻ':'Lật thẻ')+'</button></div>';
+ h+='<div><button class="btn alt" id="fcPrev">← Trước</button><button class="btn alt" id="fcKnown">'+(known?'Bỏ dấu thuộc':'✅ Đã thuộc +5 XP')+'</button><button class="btn alt" id="fcNext">Tiếp →</button></div>';
+ h+='<button class="btn alt" id="fcShuffle">🔀 Trộn thẻ</button></div>';
+ $('#sec-the').innerHTML=h;
+ $('#fcSpeak').onclick=()=>speak(w.h);
+ $('#fcFlip').onclick=()=>{fc.flip=!fc.flip;renderThe();};
+ $('#fcPrev').onclick=()=>{fc.i=(fc.i-1+fc.list.length)%fc.list.length;fc.flip=false;renderThe();};
+ $('#fcNext').onclick=()=>{fc.i=(fc.i+1)%fc.list.length;fc.flip=false;renderThe();};
+ $('#fcShuffle').onclick=()=>{fc.list=shuffle(words());fc.i=0;fc.flip=false;renderThe();};
+ $('#fcKnown').onclick=()=>{if(known){S.known=S.known.filter(x=>x!==w.h);save();}else{S.known.push(w.h);addXP(5);}renderThe();};
+}
+/* quiz engine */
+function makeOptions(pool,correct,key){
+ const seen=new Set([correct[key]]);const opts=[correct];
+ for(const w of shuffle(pool)){if(opts.length>=4)break;if(!seen.has(w[key])){seen.add(w[key]);opts.push(w);}}
+ return shuffle(opts);
+}
+function buildQuestions(mode,n){
+ const pool=words();const qs=[];
+ const picked=sample(pool,Math.min(n,pool.length));
+ picked.forEach((w,idx)=>{
+  let type;
+  if(mode==='doc')type=idx%3;
+  else if(mode==='nghe')type=idx%2;
+  else type=idx%4;
+  if(mode==='doc'&&type===2){
+   const s=DATA.sentences[Math.floor(Math.random()*DATA.sentences.length)];
+   const others=sample(DATA.sentences.filter(x=>x.vi!==s.vi),3);
+   qs.push({prompt:'<div class="zh" style="font-size:30px;font-weight:700;text-align:center">'+esc(s.zh)+'</div><p class="center">Câu này nghĩa là gì?</p>',speak:s.zh,options:shuffle([s.vi].concat(others.map(x=>x.vi))),answer:s.vi,explain:s.zh+' ('+s.py+') = '+s.vi});
+  }else if(type===0||mode==='nghe'&&type===0){
+   const opts=makeOptions(pool,w,'m');
+   qs.push({prompt:mode==='nghe'?'<p class="center" style="font-size:18px">🎧 Nghe rồi chọn nghĩa đúng</p>':'<div class="big zh">'+esc(w.h)+'</div><p class="center">Chữ này nghĩa là gì?</p>',speak:w.h,options:opts.map(o=>o.m),answer:w.m,explain:w.h+' '+w.p+' = '+w.m+'. 💡 '+w.tip});
+  }else if(type===1){
+   const opts=makeOptions(pool,w,'h');
+   qs.push({prompt:mode==='nghe'?'<p class="center" style="font-size:18px">🎧 Nghe rồi chọn chữ Hán đúng</p>':'<div class="py" style="font-size:34px">'+esc(w.p)+'</div><p class="center">Pinyin này là chữ nào? ('+esc(w.m)+')</p>',speak:w.h,options:opts.map(o=>o.h),answer:w.h,explain:w.h+' '+w.p+' = '+w.m+'. 💡 '+w.tip,zhOpt:true});
+  }else{
+   const opts=makeOptions(pool,w,'p');
+   qs.push({prompt:'<div class="big zh">'+esc(w.h)+'</div><p class="center">Đọc là gì? ('+esc(w.m)+')</p>',speak:w.h,options:opts.map(o=>o.p),answer:w.p,explain:w.h+' '+w.p+' = '+w.m+'. 💡 '+w.tip});
+  }
+ });
+ return qs;
+}
+const quizState={};
+function startQuiz(mode,n){
+ quizState[mode]={qs:buildQuestions(mode,n),i:0,score:0,missed:[],answered:false};
+ renderQuiz(mode);
+}
+function renderQuiz(mode){
+ const el=$('#sec-'+mode);const q=quizState[mode];
+ if(!q){const label=mode==='doc'?'📖 Luyện đọc':mode==='nghe'?'🎧 Luyện nghe':'📝 Kiểm tra 20 câu';
+  el.innerHTML='<div class="card center"><h2 class="sec" style="margin-top:0">'+label+'</h2><p>'+(mode==='nghe'?'Bấm loa, nghe kỹ thanh điệu rồi chọn đáp án. Máy cần có giọng tiếng Trung (Chrome thường có sẵn).':mode==='test'?'Trộn đọc + nghe + mẫu câu, chấm thang 10. Làm xong chụp thẻ kết quả gửi cô.':'Nhìn chữ Hán / pinyin / mẫu câu và chọn đáp án đúng.')+'</p><button class="btn" onclick="startQuiz(\''+mode+'\','+(mode==='test'?20:10)+')">Bắt đầu ▶</button></div>';return;}
+ if(q.i>=q.qs.length){
+  const total=q.qs.length;const score10=Math.round(q.score/total*100)/10;
+  if(mode==='test'&&(S.best===null||score10>S.best)){S.best=score10;save();}
+  let h='<div class="card center"><h2 class="sec" style="margin-top:0">🎉 Kết quả</h2><div style="font-size:44px;font-weight:800;color:#b91c1c">'+score10+' / 10</div><p>Đúng '+q.score+'/'+total+' câu · +'+(q.score*2)+' XP</p>';
+  if(q.missed.length){h+='<div style="text-align:left"><b>Câu cần ôn lại:</b>';q.missed.forEach(m=>{h+='<div class="tip">'+esc(m)+'</div>';});h+='</div>';}
+  h+='<button class="btn" onclick="startQuiz(\''+mode+'\','+(mode==='test'?20:10)+')">Làm lại 🔁</button></div>';
+  el.innerHTML=h;return;
+ }
+ const cur=q.qs[q.i];
+ let h='<div class="card"><div>Câu '+(q.i+1)+'/'+q.qs.length+' · Đúng: '+q.score+'</div><div class="prog"><div style="width:'+(q.i/q.qs.length*100)+'%"></div></div>';
+ h+=cur.prompt;
+ if(cur.speak)h+='<div class="center"><button class="btn gold" id="qSpeak">🔊 Nghe</button><button class="btn alt" id="qSlow">🐢 Chậm</button></div>';
+ h+='<div class="opts">';
+ cur.options.forEach((o,oi)=>{h+='<button class="opt'+(cur.zhOpt?' zh':'')+'" data-oi="'+oi+'" style="'+(cur.zhOpt?'font-size:30px;text-align:center':'')+'">'+esc(o)+'</button>';});
+ h+='</div><div class="feedback" id="qFb"></div><div class="center" id="qNext"></div></div>';
+ el.innerHTML=h;
+ if(mode==='nghe')speak(cur.speak);
+ const sp=$('#qSpeak'),sl=$('#qSlow');
+ if(sp)sp.onclick=()=>speak(cur.speak);
+ if(sl)sl.onclick=()=>speak(cur.speak,true);
+ el.querySelectorAll('.opt').forEach(btn=>btn.onclick=()=>{
+  if(q.answered)return;q.answered=true;
+  const chosen=cur.options[+btn.dataset.oi];
+  el.querySelectorAll('.opt').forEach(b=>{if(cur.options[+b.dataset.oi]===cur.answer)b.classList.add('right');});
+  if(chosen===cur.answer){q.score++;addXP(2);$('#qFb').innerHTML='<span class="ok">✅ Đúng rồi!</span> '+esc(cur.explain);}
+  else{btn.classList.add('wrong');q.missed.push(cur.explain);$('#qFb').innerHTML='<span class="bad">❌ Chưa đúng.</span> '+esc(cur.explain);}
+  $('#qNext').innerHTML='<button class="btn" id="qNextBtn">'+(q.i+1>=q.qs.length?'Xem kết quả 🏁':'Câu tiếp →')+'</button>';
+  $('#qNextBtn').onclick=()=>{q.i++;q.answered=false;renderQuiz(mode);};
+ });
+}
+/* writing */
+let wr={mode:'pinyin',w:null,sent:null,order:[],picked:[]};
+function normPy(s){return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/ü/g,'u').replace(/[^a-z]/g,'');}
+function newWriteWord(){wr.w=sample(words(),1)[0];}
+function renderViet(){
+ const el=$('#sec-viet');
+ let h='<div class="card center"><b>Chọn kiểu luyện viết:</b><div>';
+ [['pinyin','⌨️ Gõ pinyin'],['hanzi','🀄 Gõ chữ Hán'],['draw','✍️ Viết tay'],['order','🧩 Sắp xếp câu']].forEach(m=>{
+  h+='<button class="btn '+(wr.mode===m[0]?'':'alt')+'" data-wm="'+m[0]+'">'+m[1]+'</button>';});
+ h+='</div></div><div id="wrBody"></div>';
+ el.innerHTML=h;
+ el.querySelectorAll('[data-wm]').forEach(b=>b.onclick=()=>{wr.mode=b.dataset.wm;wr.w=null;wr.sent=null;renderViet();});
+ const body=$('#wrBody');
+ if(wr.mode==='order'){
+  if(!wr.sent){wr.sent=DATA.sentences[Math.floor(Math.random()*DATA.sentences.length)];
+   wr.order=shuffle(wr.sent.zh.replace(/[，。？！]/g,'').split(''));wr.picked=[];}
+  let hh='<div class="card"><p class="center">Sắp xếp các chữ thành câu đúng nghĩa:<br><b>'+esc(wr.sent.vi)+'</b></p><div id="orderAns" class="zh">'+esc(wr.picked.join(''))+'</div><div class="center">';
+  wr.order.forEach((c,i)=>{hh+='<span class="schip zh'+(wr.pickedIdx&&wr.pickedIdx.includes(i)?' used':'')+'" data-i="'+i+'">'+esc(c)+'</span>';});
+  hh+='</div><div class="feedback center" id="wrFb"></div><div class="center"><button class="btn alt" id="wrClear">Xóa hết</button><button class="btn" id="wrCheck">Kiểm tra</button><button class="btn gold" id="wrNew">Câu khác</button></div></div>';
+  body.innerHTML=hh;wr.pickedIdx=wr.pickedIdx||[];
+  body.querySelectorAll('.schip').forEach(ch=>ch.onclick=()=>{const i=+ch.dataset.i;wr.picked.push(wr.order[i]);wr.pickedIdx.push(i);renderViet();});
+  $('#wrClear').onclick=()=>{wr.picked=[];wr.pickedIdx=[];renderViet();};
+  $('#wrNew').onclick=()=>{wr.sent=null;wr.picked=[];wr.pickedIdx=[];renderViet();};
+  $('#wrCheck').onclick=()=>{
+   const target=wr.sent.zh.replace(/[，。？！]/g,'');
+   if(wr.picked.join('')===target){addXP(5);$('#wrFb').innerHTML='<span class="ok">✅ Đúng rồi! +5 XP</span><br><span class="zh" style="font-size:24px">'+esc(wr.sent.zh)+'</span> '+esc(wr.sent.py);speak(wr.sent.zh);}
+   else $('#wrFb').innerHTML='<span class="bad">❌ Chưa đúng, thử lại nhé.</span> Gợi ý pinyin: '+esc(wr.sent.py);
+  };
+  return;
+ }
+ if(!wr.w)newWriteWord();
+ const w=wr.w;
+ if(wr.mode==='draw'){
+  const chars=w.h.replace(/…/g,'').split('');
+  let hh='<div class="card center"><p>Viết tay từng chữ của từ <b>'+esc(w.m)+'</b> ('+esc(w.p)+') — tô theo chữ mờ, nhớ thứ tự nét: trên trước dưới sau, trái trước phải sau.</p>';
+  hh+='<div class="zh" style="font-size:30px">'+chars.map((c,i)=>'<span style="padding:4px 8px;border-radius:8px;'+(i===(wr.charI||0)?'background:#fee2e2':'')+'">'+esc(c)+'</span>').join('')+'</div>';
+  hh+='<div id="drawWrap"><div id="drawGuide" class="zh">'+esc(chars[wr.charI||0])+'</div><div id="drawGrid"></div><canvas id="drawCv" width="640" height="640"></canvas></div>';
+  hh+='<div><button class="btn alt" id="drClear">Xóa nét</button><button class="btn alt" id="drHide">Ẩn/hiện chữ mờ</button><button class="btn gold" id="drSpeak">🔊 Nghe</button></div>';
+  hh+='<div><button class="btn" id="drDone">✅ Viết xong chữ này +3 XP</button><button class="btn alt" id="drNew">Từ khác</button></div>';
+  hh+='<div class="tip" style="text-align:left">💡 '+esc(w.tip)+'</div></div>';
+  body.innerHTML=hh;
+  const cv=$('#drawCv'),ctx=cv.getContext('2d');ctx.lineWidth=13;ctx.lineCap='round';ctx.strokeStyle='#33261a';
+  let drawing=false,last=null;
+  function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*640/r.width,y:(e.clientY-r.top)*640/r.height};}
+  cv.addEventListener('pointerdown',e=>{drawing=true;last=pos(e);cv.setPointerCapture(e.pointerId);});
+  cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(last.x,last.y);ctx.lineTo(p.x,p.y);ctx.stroke();last=p;});
+  cv.addEventListener('pointerup',()=>drawing=false);
+  $('#drClear').onclick=()=>ctx.clearRect(0,0,640,640);
+  $('#drHide').onclick=()=>{const g=$('#drawGuide');g.style.visibility=g.style.visibility==='hidden'?'visible':'hidden';};
+  $('#drSpeak').onclick=()=>speak(w.h);
+  $('#drNew').onclick=()=>{wr.w=null;wr.charI=0;renderViet();};
+  $('#drDone').onclick=()=>{addXP(3);wr.charI=(wr.charI||0)+1;if(wr.charI>=chars.length){wr.w=null;wr.charI=0;}renderViet();};
+  return;
+ }
+ /* type pinyin / hanzi */
+ let hh='<div class="card center">';
+ if(wr.mode==='pinyin')hh+='<div class="big zh">'+esc(w.h)+'</div><p>Gõ <b>pinyin</b> của từ này (không cần dấu thanh). Nghĩa: <b>'+esc(w.m)+'</b></p>';
+ else hh+='<div class="py" style="font-size:36px">'+esc(w.p)+'</div><p>Gõ <b>chữ Hán</b> (dùng bàn phím tiếng Trung). Nghĩa: <b>'+esc(w.m)+'</b></p>';
+ hh+='<input type="text" id="wrInput" autocomplete="off" placeholder="'+(wr.mode==='pinyin'?'Ví dụ: xiexie':'Gõ chữ Hán vào đây')+'">';
+ hh+='<div class="feedback" id="wrFb"></div>';
+ hh+='<div><button class="btn" id="wrCheck">Kiểm tra</button><button class="btn gold" id="wrSpeak">🔊 Nghe</button><button class="btn alt" id="wrHint">💡 Gợi ý</button><button class="btn alt" id="wrNew">Từ khác</button></div></div>';
+ body.innerHTML=hh;
+ $('#wrSpeak').onclick=()=>speak(w.h);
+ $('#wrHint').onclick=()=>{$('#wrFb').innerHTML='💡 '+esc(w.tip);};
+ $('#wrNew').onclick=()=>{wr.w=null;renderViet();};
+ function check(){
+  const v=$('#wrInput').value.trim();
+  const ok=wr.mode==='pinyin'?normPy(v).replace(/v/g,'u')===normPy(w.p):v.replace(/[，。？！\s]/g,'')===w.h.replace(/…/g,'');
+  if(ok){addXP(4);$('#wrFb').innerHTML='<span class="ok">✅ Đúng rồi! +4 XP</span><br><span class="zh" style="font-size:26px">'+esc(w.h)+'</span> '+esc(w.p)+' = '+esc(w.m);speak(w.h);}
+  else $('#wrFb').innerHTML='<span class="bad">❌ Chưa đúng.</span> Đáp án: <span class="zh" style="font-size:24px">'+esc(w.h)+'</span> '+esc(w.p)+' = '+esc(w.m)+'<br>💡 '+esc(w.tip);
+ }
+ $('#wrCheck').onclick=check;
+ $('#wrInput').addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+}
+function resetAll(){fc={list:[],i:0,flip:false};wr.w=null;wr.sent=null;wr.picked=[];wr.pickedIdx=[];
+ ['doc','nghe','test'].forEach(m=>{delete quizState[m];renderQuiz(m);});
+ renderThe();renderViet();}
+/* progress code */
+$('#btnCode').onclick=()=>{$('#codeBox').value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));$('#codeBox').select();$('#codeMsg').textContent='Đã tạo mã — sao chép và giữ lại nhé.';};
+$('#btnRestore').onclick=()=>{try{const obj=JSON.parse(decodeURIComponent(escape(atob($('#codeBox').value.trim()))));S=Object.assign(S,obj);save();renderThe();$('#codeMsg').textContent='✅ Đã khôi phục tiến độ.';}catch(e){$('#codeMsg').textContent='❌ Mã chưa đúng, kiểm tra lại nhé.';}};
+renderChips();renderGiai();renderThe();renderQuiz('doc');renderQuiz('nghe');renderViet();renderQuiz('test');renderStats();
+</script></body></html>
