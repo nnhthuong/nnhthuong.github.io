@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Quản trị duyệt học sinh – Thuong Nguyen</title>
+<style>
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#fff7ed;margin:0;padding:16px;color:#1f2937}
+.wrap{max-width:860px;margin:0 auto}
+h1{font-size:22px;text-align:center;margin:8px 0 4px}
+.sub{text-align:center;color:#6b7280;font-size:14px;margin:0 0 18px}
+.card{background:#fff;border-radius:16px;box-shadow:0 8px 28px rgba(0,0,0,.10);padding:18px;margin-bottom:14px}
+input,select{padding:11px 13px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:16px;box-sizing:border-box}
+input:focus,select:focus{outline:none;border-color:#f59e0b}
+button{padding:10px 16px;border:0;border-radius:12px;background:#f59e0b;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input[type=password]{flex:1;min-width:200px}
+.filters select{flex:1;min-width:140px}
+#msg{text-align:center;font-weight:600;margin:12px 0;min-height:20px}
+.err{color:#dc2626}.ok{color:#059669}
+.stu{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-bottom:1px solid #f3f4f6;padding:12px 2px}
+.stu:last-child{border-bottom:0}
+.name{font-weight:700;font-size:16px}
+.meta{color:#6b7280;font-size:13.5px;margin-top:2px}
+.badge{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px}
+.b-pending{background:#fef3c7;color:#92400e}.b-approved{background:#d1fae5;color:#065f46}.b-rejected{background:#fee2e2;color:#991b1b}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{padding:9px 14px;font-size:14px}
+.b-ok{background:#059669}.b-no{background:#dc2626}.b-undo{background:#6b7280}
+.empty{text-align:center;color:#9ca3af;padding:22px 0}
+.counts{text-align:center;font-size:14px;color:#374151;margin:4px 0 10px}
+</style></head><body><div class="wrap">
+<h1>👩‍🏫 Quản trị duyệt học sinh</h1>
+<p class="sub">Trang riêng của cô Thương – duyệt học sinh đăng ký vào các trang học</p>
+<div class="card" id="loginCard">
+ <div class="row"><input type="password" id="secret" placeholder="Mật khẩu quản trị của cô" autocomplete="current-password">
+ <button id="loginBtn">Đăng nhập</button></div>
+</div>
+<div id="panel" style="display:none">
+ <div class="card">
+  <div class="row filters">
+   <select id="fStatus"><option value="">Tất cả trạng thái</option><option value="pending" selected>⏳ Chờ duyệt</option><option value="approved">✅ Đã duyệt</option><option value="rejected">🚫 Đã từ chối</option></select>
+   <select id="fGrade"><option value="">Tất cả khối</option><option value="7">Khối 7</option><option value="8">Khối 8</option><option value="9">Khối 9 / TS10</option></select>
+   <button id="refreshBtn">🔄 Tải lại</button>
+   <button id="logoutBtn" class="b-undo">Đăng xuất</button>
+  </div>
+  <div class="counts" id="counts"></div>
+ </div>
+ <div class="card" id="list"></div>
+</div>
+<div id="msg"></div>
+</div>
+<script>
+var SB="https://dyacarunshqpoqxmxbkc.supabase.co/rest/v1/rpc/";
+var KEY="sb_publishable_QIOeWD7ZdHhN3IWoHbVaHQ_K33qs5Mq";
+var rows=[];
+function rpc(fn,body){return fetch(SB+fn,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();});}
+function secret(){return sessionStorage.getItem("thuong_admin_secret")||"";}
+function msg(t,cls){var m=document.getElementById("msg");m.textContent=t;m.className=cls||"";}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function load(){msg("Đang tải danh sách…");rpc("admin_list",{p_secret:secret()}).then(function(data){
+ if(!Array.isArray(data)){msg("Mật khẩu chưa đúng, cô kiểm tra lại nhé.","err");sessionStorage.removeItem("thuong_admin_secret");showLogin();return;}
+ rows=data;document.getElementById("loginCard").style.display="none";document.getElementById("panel").style.display="block";msg("","");render();
+}).catch(function(){msg("Chưa kết nối được. Cô kiểm tra mạng rồi bấm Tải lại nhé.","err");});}
+function showLogin(){document.getElementById("loginCard").style.display="block";document.getElementById("panel").style.display="none";}
+function render(){
+ var fs=document.getElementById("fStatus").value, fg=document.getElementById("fGrade").value;
+ var c={pending:0,approved:0,rejected:0};rows.forEach(function(r){if(c[r.status]!=null)c[r.status]++;});
+ document.getElementById("counts").textContent="⏳ Chờ duyệt: "+c.pending+" · ✅ Đã duyệt: "+c.approved+" · 🚫 Đã từ chối: "+c.rejected;
+ var list=rows.filter(function(r){return(!fs||r.status===fs)&&(!fg||String(r.grade)===fg);});
+ var el=document.getElementById("list");
+ if(!list.length){el.innerHTML='<div class="empty">Không có học sinh nào ở mục này ạ.</div>';return;}
+ var label={pending:"⏳ Chờ duyệt",approved:"✅ Đã duyệt",rejected:"🚫 Đã từ chối"};
+ el.innerHTML=list.map(function(r){
+  var when=r.created_at?new Date(r.created_at).toLocaleString("vi-VN"):"";
+  var acts="";
+  if(r.status!=="approved")acts+='<button class="b-ok" data-act="approved" data-id="'+r.id+'">✅ Duyệt</button>';
+  if(r.status!=="rejected")acts+='<button class="b-no" data-act="rejected" data-id="'+r.id+'">🚫 Từ chối</button>';
+  if(r.status==="approved")acts+='<button class="b-undo" data-act="pending" data-id="'+r.id+'">↩️ Thu hồi</button>';
+  return '<div class="stu"><div><div class="name">'+esc(r.name)+' <span class="badge b-'+r.status+'">'+label[r.status]+'</span></div>'
+   +'<div class="meta">Lớp '+esc(r.class_name)+' · Khối '+esc(r.grade)+(when?' · Đăng ký '+when:'')+'</div></div>'
+   +'<div class="acts">'+acts+'</div></div>';
+ }).join("");
+ Array.prototype.forEach.call(el.querySelectorAll("button[data-act]"),function(b){
+  b.onclick=function(){b.disabled=true;rpc("admin_set_status",{p_secret:secret(),p_id:isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id,p_status:b.dataset.act})
+   .then(function(){msg("Đã cập nhật xong ạ.","ok");load();})
+   .catch(function(){b.disabled=false;msg("Chưa cập nhật được, cô thử lại nhé.","err");});};
+ });
+}
+document.getElementById("loginBtn").onclick=function(){var s=document.getElementById("secret").value.trim();if(!s){msg("Cô nhập mật khẩu quản trị nhé.","err");return;}sessionStorage.setItem("thuong_admin_secret",s);load();};
+document.getElementById("secret").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("loginBtn").click();});
+document.getElementById("refreshBtn").onclick=load;
+document.getElementById("logoutBtn").onclick=function(){sessionStorage.removeItem("thuong_admin_secret");showLogin();msg("Đã đăng xuất ạ.","ok");};
+document.getElementById("fStatus").onchange=render;
+document.getElementById("fGrade").onchange=render;
+if(secret())load();
+</script></body></html>
