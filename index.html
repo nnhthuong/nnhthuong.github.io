@@ -98,4 +98,98 @@ function importCode(){const code=prompt('Dán mã lưu tiến độ của em và
   alert('Khôi phục thành công! Cây XP của em đã trở lại 🌱')}
  catch(e){alert('Mã không đúng, em kiểm tra lại mã đã copy nhé.')}}
 renderStats();renderList('');
-</script></body></html>
+</script>
+<!-- THUONG-GATE v1: dang ky + ma duyet -->
+<style>
+#tg-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#fff7ed,#fdf2f8 55%,#eff6ff);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:auto}
+#tg-card{background:#fff;max-width:430px;width:100%;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.14);padding:26px 24px;color:#1f2937}
+#tg-card h2{margin:0 0 4px;font-size:22px;text-align:center}
+#tg-card .tg-sub{text-align:center;color:#6b7280;font-size:14px;margin:0 0 18px}
+#tg-card label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+#tg-card input,#tg-card select{width:100%;box-sizing:border-box;padding:11px 13px;border:1.5px solid #e5e7eb;border-radius:12px;font-size:16px;background:#fff;color:#111827}
+#tg-card input:focus,#tg-card select:focus{outline:none;border-color:#f59e0b}
+.tg-btn{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:#f59e0b;color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.tg-btn:active{transform:scale(.99)}
+.tg-btn2{background:#2563eb}
+#tg-msg{display:none;margin-top:16px;background:#fffbeb;border:1.5px dashed #f59e0b;border-radius:12px;padding:13px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+#tg-err{display:none;margin-top:12px;color:#dc2626;font-size:14px;text-align:center;font-weight:600}
+.tg-div{display:flex;align-items:center;gap:10px;margin:20px 0 2px;color:#9ca3af;font-size:13px}
+.tg-div:before,.tg-div:after{content:"";flex:1;height:1px;background:#e5e7eb}
+#tg-hello{position:fixed;left:12px;bottom:12px;z-index:99998;background:#111827;color:#fff;padding:9px 14px;border-radius:999px;font-size:13.5px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:system-ui,sans-serif;cursor:pointer}
+</style>
+<script>
+(function(){
+var GRADE="L9", PAGE="Ôn thi TS10", HASH="7bc8055535e908f56a24470ee67c0c62d86afff44a5aeb4c29e6cc646b3ae957";
+var KEY="thuong_gate_"+GRADE, NKEY="thuong_gate_name", CKEY="thuong_gate_class";
+function hello(){
+  var n=localStorage.getItem(NKEY); if(!n) return;
+  var d=document.createElement("div"); d.id="tg-hello";
+  d.textContent="Chào em "+n+" 👋 (bấm để ẩn)";
+  d.onclick=function(){d.remove();};
+  document.body.appendChild(d);
+  setTimeout(function(){if(d.parentNode)d.remove();},6000);
+}
+if(localStorage.getItem(KEY)==="1"){ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",hello); else hello(); return; }
+document.documentElement.style.overflow="hidden";
+var ov=document.createElement("div"); ov.id="tg-overlay";
+ov.innerHTML='<div id="tg-card"><h2>🔐 Đăng ký học</h2><p class="tg-sub">Trang '+PAGE+' của cô Thuong Nguyen<br>Em đăng ký, cô duyệt rồi cấp mã vào học nhé!</p>'
++'<label>Họ và tên của em</label><input id="tg-name" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="name">'
++'<label>Lớp</label><input id="tg-class" placeholder="Ví dụ: 9B5">'
++'<label>Trang em đăng ký</label><select id="tg-grade"><option value="L7">Lớp 7</option><option value="L8">Lớp 8</option><option value="L9">Lớp 9 / Ôn thi TS10</option></select>'
++'<button class="tg-btn" id="tg-reg">📝 Tạo tin đăng ký gửi cô</button>'
++'<div id="tg-msg"></div>'
++'<div class="tg-div">Cô đã duyệt và cấp mã?</div>'
++'<label>Mã cô cấp cho em</label><input id="tg-code" placeholder="Ví dụ: '+GRADE+'-XXXXXX" style="text-transform:uppercase">'
++'<button class="tg-btn tg-btn2" id="tg-enter">✅ Vào học</button>'
++'<div id="tg-err"></div></div>';
+function mount(){document.body.appendChild(ov); init();}
+if(document.body) mount(); else document.addEventListener("DOMContentLoaded",mount);
+function init(){
+  document.getElementById("tg-grade").value=GRADE;
+  var n=localStorage.getItem(NKEY), c=localStorage.getItem(CKEY);
+  if(n)document.getElementById("tg-name").value=n;
+  if(c)document.getElementById("tg-class").value=c;
+  var err=document.getElementById("tg-err");
+  function showErr(t){err.textContent=t;err.style.display="block";}
+  document.getElementById("tg-reg").onclick=function(){
+    var name=document.getElementById("tg-name").value.trim();
+    var cls=document.getElementById("tg-class").value.trim();
+    var g=document.getElementById("tg-grade");
+    if(!name||!cls){showErr("Em nhập họ tên và lớp trước nhé!");return;}
+    err.style.display="none";
+    localStorage.setItem(NKEY,name); localStorage.setItem(CKEY,cls);
+    var dk="DK-"+Math.random().toString(36).slice(2,8).toUpperCase();
+    var text="Cô ơi, em đăng ký học trang "+PAGE+" ạ.\nHọ tên: "+name+"\nLớp: "+cls+"\nKhối đăng ký: "+g.options[g.selectedIndex].text+"\nMã đăng ký: "+dk+"\nCô duyệt và cấp mã vào học cho em với ạ. Em cảm ơn cô!";
+    var m=document.getElementById("tg-msg");
+    m.style.display="block";
+    m.textContent=text+"\n\n👉 Em bấm nút dưới để sao chép, rồi gửi tin này cho cô (qua Zalo). Cô duyệt xong sẽ cấp mã, em nhập mã ở ô bên dưới để vào học.";
+    var b=document.createElement("button"); b.className="tg-btn"; b.textContent="📋 Sao chép tin đăng ký";
+    b.onclick=function(){
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){b.textContent="✅ Đã sao chép! Gửi cho cô nhé";});}
+      else{var ta=document.createElement("textarea");ta.value=text;document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove();b.textContent="✅ Đã sao chép! Gửi cho cô nhé";}
+    };
+    m.appendChild(b);
+  };
+  document.getElementById("tg-enter").onclick=function(){
+    var name=document.getElementById("tg-name").value.trim();
+    var cls=document.getElementById("tg-class").value.trim();
+    var code=document.getElementById("tg-code").value.trim().toUpperCase().replace(/\s+/g,"");
+    if(!code){showErr("Em nhập mã cô cấp nhé! Chưa có mã thì đăng ký ở trên trước.");return;}
+    if(!window.crypto||!crypto.subtle){showErr("Trình duyệt chưa hỗ trợ kiểm tra mã. Em mở trang bằng Chrome/Safari nhé!");return;}
+    crypto.subtle.digest("SHA-256",new TextEncoder().encode(code)).then(function(buf){
+      var hex=Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");
+      if(hex===HASH){
+        localStorage.setItem(KEY,"1");
+        if(name)localStorage.setItem(NKEY,name);
+        if(cls)localStorage.setItem(CKEY,cls);
+        ov.remove(); document.documentElement.style.overflow=""; hello();
+      }else{
+        showErr("Mã chưa đúng em nhé. Em kiểm tra lại mã cô cấp cho khối này, hoặc đăng ký để cô duyệt.");
+      }
+    });
+  };
+}
+})();
+</script>
+<!-- /THUONG-GATE -->
+</body></html>
