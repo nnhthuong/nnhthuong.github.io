@@ -59,14 +59,16 @@ save();next();
 var GRADE=9, PAGE="Lớp 9";
 var SB="https://dyacarunshqpoqxmxbkc.supabase.co/rest/v1/rpc/";
 var KEY="sb_publishable_QIOeWD7ZdHhN3IWoHbVaHQ_K33qs5Mq";
-var TKEY="thuong_device_token", NKEY="thuong_student_name", CKEY="thuong_student_class";
+var TKEY="thuong_token_"+PAGE, OLDKEY="thuong_device_token", NKEY="thuong_student_name", CKEY="thuong_student_class";
 function token(){var t=localStorage.getItem(TKEY);if(!t){t=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"tok-"+Date.now()+"-"+Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2);localStorage.setItem(TKEY,t);}return t;}
+function oldToken(){return localStorage.getItem(OLDKEY);}
+function statusOf(t){return rpc("check_status",{p_token:t});}
 function rpc(fn,body){return fetch(SB+fn,{method:"POST",headers:{"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();});}
 function hello(){var n=localStorage.getItem(NKEY);if(!n)return;var d=document.createElement("div");d.id="ta-hello";d.textContent="Chào em "+n+" 👋 (bấm để ẩn)";d.onclick=function(){d.remove();};document.body.appendChild(d);setTimeout(function(){if(d.parentNode)d.remove();},6000);}
 var ov=null;
 function show(html){document.documentElement.style.overflow="hidden";if(!ov){ov=document.createElement("div");ov.id="ta-overlay";document.body.appendChild(ov);}ov.innerHTML='<div id="ta-card">'+html+'<div id="ta-err"></div></div>';}
 function err(t){var e=document.getElementById("ta-err");if(e){e.textContent=t;e.style.display="block";}}
-function watch(){setInterval(function(){rpc("check_status",{p_token:token()}).then(function(st){if(st!=="approved")location.reload();}).catch(function(){});},45000);}
+function watch(){setInterval(function(){statusOf(token()).then(function(st){if(st==="approved")return;var ot=oldToken();if(!ot){location.reload();return;}return statusOf(ot).then(function(os){if(os!=="approved")location.reload();});}).catch(function(){});},45000);}
 function unlock(){if(ov)ov.remove();ov=null;document.documentElement.style.overflow="";hello();watch();}
 function loading(){show('<h2>🔐 '+PAGE+'</h2><p class="ta-sub">Trang học của cô Thuong Nguyen</p><div class="ta-spin">Đang kiểm tra quyền vào học của em…</div>');}
 function netError(){show('<h2>📶 Chưa kết nối được</h2><p class="ta-sub">Em kiểm tra mạng rồi bấm thử lại nhé.<br>Trang chỉ mở khi cô Thương đã duyệt cho em.</p><button class="ta-btn" id="ta-retry">🔄 Thử lại</button>');document.getElementById("ta-retry").onclick=check;}
@@ -80,12 +82,13 @@ function form(rejected){var n=localStorage.getItem(NKEY)||"",c=localStorage.getI
   if(!name||!cls){err("Em nhập họ tên và lớp trước nhé!");return;}
   localStorage.setItem(NKEY,name);localStorage.setItem(CKEY,cls);
   var b=document.getElementById("ta-reg");b.disabled=true;b.textContent="Đang gửi đăng ký…";
-  rpc("register_student",{p_name:name,p_class:cls,p_grade:GRADE,p_token:token()}).then(function(){check();}).catch(function(){b.disabled=false;b.textContent="📝 Đăng ký chờ cô duyệt";err("Chưa gửi được đăng ký. Em kiểm tra mạng rồi thử lại nhé!");});};}
-function check(){loading();rpc("check_status",{p_token:token()}).then(function(st){
-  if(st==="approved")unlock();
-  else if(st==="pending")pending();
-  else if(st==="rejected")form(true);
-  else form(false);
+  rpc("register_student",{p_name:name,p_class:cls+" · "+PAGE,p_grade:GRADE,p_token:token()}).then(function(){check();}).catch(function(){b.disabled=false;b.textContent="📝 Đăng ký chờ cô duyệt";err("Chưa gửi được đăng ký. Em kiểm tra mạng rồi thử lại nhé!");});};}
+function check(){loading();statusOf(token()).then(function(st){
+  if(st==="approved"){unlock();return;}
+  var showSt=function(){if(st==="pending")pending();else if(st==="rejected")form(true);else form(false);};
+  var ot=oldToken();
+  if(!ot){showSt();return;}
+  statusOf(ot).then(function(os){if(os==="approved")unlock();else showSt();}).catch(showSt);
  }).catch(function(){netError();});}
 if(document.body)check();else document.addEventListener("DOMContentLoaded",check);
 })();

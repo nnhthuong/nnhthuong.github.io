@@ -41,6 +41,7 @@ button:disabled{opacity:.55}
   <div class="row filters">
    <input id="fSearch" placeholder="🔎 Tìm tên / lớp (ví dụ: Bell)" style="padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:15px;min-width:210px">
    <select id="fStatus"><option value="" selected>Tất cả trạng thái</option><option value="pending">⏳ Chờ duyệt</option><option value="approved">✅ Đã duyệt</option><option value="rejected">🚫 Đã từ chối</option></select>
+   <select id="fPage"><option value="">Tất cả trang</option><option value="__old__">Quyền cũ (mọi trang)</option><option value="Lớp 7">Lớp 7</option><option value="Bài tập Tiếng Anh 7">Bài tập Tiếng Anh 7</option><option value="Lớp 8">Lớp 8</option><option value="Bài tập Tiếng Anh 8">Bài tập Tiếng Anh 8</option><option value="Lớp 9">Lớp 9</option><option value="Ôn thi TS10">Ôn thi TS10</option><option value="Từ vựng & Word Form 9">Từ vựng & Word Form 9</option><option value="50 đề thi thử TS10">50 đề thi thử TS10</option></select>
    <select id="fGrade"><option value="">Tất cả khối</option><option value="7">Khối 7</option><option value="8">Khối 8</option><option value="9">Khối 9 / TS10</option></select>
    <button id="refreshBtn">🔄 Tải lại</button>
    <button id="logoutBtn" class="b-undo">Đăng xuất</button>
@@ -64,12 +65,14 @@ function load(){msg("Đang tải danh sách…");rpc("admin_list",{p_secret:secr
  rows=data;document.getElementById("loginCard").style.display="none";document.getElementById("panel").style.display="block";msg("","");render();
 }).catch(function(){msg("Chưa kết nối được. Cô kiểm tra mạng rồi bấm Tải lại nhé.","err");});}
 function showLogin(){document.getElementById("loginCard").style.display="block";document.getElementById("panel").style.display="none";}
+function pageOf(r){var c=String(r.class_name||"");var i=c.lastIndexOf(" · ");return i>0?c.slice(i+3):"";}
+function classOf(r){var c=String(r.class_name||"");var i=c.lastIndexOf(" · ");return i>0?c.slice(0,i):c;}
 function render(){
- var fs=document.getElementById("fStatus").value, fg=document.getElementById("fGrade").value;
+ var fs=document.getElementById("fStatus").value, fg=document.getElementById("fGrade").value, fp=document.getElementById("fPage").value;
  var c={pending:0,approved:0,rejected:0};rows.forEach(function(r){if(c[r.status]!=null)c[r.status]++;});
  document.getElementById("counts").textContent="⏳ Chờ duyệt: "+c.pending+" · ✅ Đã duyệt: "+c.approved+" · 🚫 Đã từ chối: "+c.rejected;
  var fq=(document.getElementById("fSearch").value||"").trim().toLowerCase();
- var list=rows.filter(function(r){return(!fs||r.status===fs)&&(!fg||String(r.grade)===fg)&&(!fq||(String(r.name)+" "+String(r.class_name)).toLowerCase().indexOf(fq)>=0);});
+ var list=rows.filter(function(r){var pg=pageOf(r);return(!fs||r.status===fs)&&(!fg||String(r.grade)===fg)&&(!fp||(fp==="__old__"?!pg:pg===fp))&&(!fq||(String(r.name)+" "+String(r.class_name)).toLowerCase().indexOf(fq)>=0);});
  var el=document.getElementById("list");
  if(!list.length){el.innerHTML='<div class="empty">Không có học sinh nào ở mục này ạ.</div>';return;}
  var label={pending:"⏳ Chờ duyệt",approved:"✅ Đã duyệt",rejected:"🚫 Đã từ chối"};
@@ -80,7 +83,7 @@ function render(){
   if(r.status==="approved")acts+='<button class="b-no" data-act="rejected" data-id="'+r.id+'" data-name="'+esc(r.name)+'" data-remove="1">🚫 Loại khỏi trang</button>';
   if(r.status==="rejected")acts+='<button class="b-ok" data-act="approved" data-id="'+r.id+'">✅ Duyệt lại</button>';
   return '<div class="stu"><div><div class="name">'+esc(r.name)+' <span class="badge b-'+r.status+'">'+label[r.status]+'</span></div>'
-   +'<div class="meta">Lớp '+esc(r.class_name)+' · Khối '+esc(r.grade)+(when?' · Đăng ký '+when:'')+'</div></div>'
+   +'<div class="meta">Lớp '+esc(classOf(r))+' · '+(pageOf(r)?('Trang: '+esc(pageOf(r))):'Quyền cũ: mọi trang')+' · Khối '+esc(r.grade)+(when?' · Đăng ký '+when:'')+'</div></div>'
    +'<div class="acts">'+acts+'</div></div>';
  }).join("");
  Array.prototype.forEach.call(el.querySelectorAll("button[data-act]"),function(b){
@@ -95,6 +98,7 @@ document.getElementById("refreshBtn").onclick=load;
 document.getElementById("logoutBtn").onclick=function(){sessionStorage.removeItem("thuong_admin_secret");showLogin();msg("Đã đăng xuất ạ.","ok");};
 document.getElementById("fStatus").onchange=render;
 document.getElementById("fGrade").onchange=render;
+document.getElementById("fPage").onchange=render;
 document.getElementById("fSearch").oninput=render;
 if(secret())load();
 </script></body></html>
