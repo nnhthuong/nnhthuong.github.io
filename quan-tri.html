@@ -39,7 +39,8 @@ button:disabled{opacity:.55}
 <div id="panel" style="display:none">
  <div class="card">
   <div class="row filters">
-   <select id="fStatus"><option value="">Tất cả trạng thái</option><option value="pending" selected>⏳ Chờ duyệt</option><option value="approved">✅ Đã duyệt</option><option value="rejected">🚫 Đã từ chối</option></select>
+   <input id="fSearch" placeholder="🔎 Tìm tên / lớp (ví dụ: Bell)" style="padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:15px;min-width:210px">
+   <select id="fStatus"><option value="" selected>Tất cả trạng thái</option><option value="pending">⏳ Chờ duyệt</option><option value="approved">✅ Đã duyệt</option><option value="rejected">🚫 Đã từ chối</option></select>
    <select id="fGrade"><option value="">Tất cả khối</option><option value="7">Khối 7</option><option value="8">Khối 8</option><option value="9">Khối 9 / TS10</option></select>
    <button id="refreshBtn">🔄 Tải lại</button>
    <button id="logoutBtn" class="b-undo">Đăng xuất</button>
@@ -67,22 +68,23 @@ function render(){
  var fs=document.getElementById("fStatus").value, fg=document.getElementById("fGrade").value;
  var c={pending:0,approved:0,rejected:0};rows.forEach(function(r){if(c[r.status]!=null)c[r.status]++;});
  document.getElementById("counts").textContent="⏳ Chờ duyệt: "+c.pending+" · ✅ Đã duyệt: "+c.approved+" · 🚫 Đã từ chối: "+c.rejected;
- var list=rows.filter(function(r){return(!fs||r.status===fs)&&(!fg||String(r.grade)===fg);});
+ var fq=(document.getElementById("fSearch").value||"").trim().toLowerCase();
+ var list=rows.filter(function(r){return(!fs||r.status===fs)&&(!fg||String(r.grade)===fg)&&(!fq||(String(r.name)+" "+String(r.class_name)).toLowerCase().indexOf(fq)>=0);});
  var el=document.getElementById("list");
  if(!list.length){el.innerHTML='<div class="empty">Không có học sinh nào ở mục này ạ.</div>';return;}
  var label={pending:"⏳ Chờ duyệt",approved:"✅ Đã duyệt",rejected:"🚫 Đã từ chối"};
  el.innerHTML=list.map(function(r){
   var when=r.created_at?new Date(r.created_at).toLocaleString("vi-VN"):"";
   var acts="";
-  if(r.status!=="approved")acts+='<button class="b-ok" data-act="approved" data-id="'+r.id+'">✅ Duyệt</button>';
-  if(r.status!=="rejected")acts+='<button class="b-no" data-act="rejected" data-id="'+r.id+'">🚫 Từ chối</button>';
-  if(r.status==="approved")acts+='<button class="b-undo" data-act="pending" data-id="'+r.id+'">↩️ Thu hồi</button>';
+  if(r.status==="pending")acts+='<button class="b-ok" data-act="approved" data-id="'+r.id+'">✅ Duyệt</button><button class="b-no" data-act="rejected" data-id="'+r.id+'" data-name="'+esc(r.name)+'">🚫 Từ chối</button>';
+  if(r.status==="approved")acts+='<button class="b-no" data-act="rejected" data-id="'+r.id+'" data-name="'+esc(r.name)+'" data-remove="1">🚫 Loại khỏi trang</button>';
+  if(r.status==="rejected")acts+='<button class="b-ok" data-act="approved" data-id="'+r.id+'">✅ Duyệt lại</button>';
   return '<div class="stu"><div><div class="name">'+esc(r.name)+' <span class="badge b-'+r.status+'">'+label[r.status]+'</span></div>'
    +'<div class="meta">Lớp '+esc(r.class_name)+' · Khối '+esc(r.grade)+(when?' · Đăng ký '+when:'')+'</div></div>'
    +'<div class="acts">'+acts+'</div></div>';
  }).join("");
  Array.prototype.forEach.call(el.querySelectorAll("button[data-act]"),function(b){
-  b.onclick=function(){b.disabled=true;rpc("admin_set_status",{p_secret:secret(),p_id:isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id,p_status:b.dataset.act})
+  b.onclick=function(){if(b.dataset.remove&&!confirm("Loại "+(b.dataset.name||"học sinh này")+" khỏi trang học? Em này sẽ không vào làm bài được nữa."))return;b.disabled=true;rpc("admin_set_status",{p_secret:secret(),p_id:isNaN(+b.dataset.id)?b.dataset.id:+b.dataset.id,p_status:b.dataset.act})
    .then(function(){msg("Đã cập nhật xong ạ.","ok");load();})
    .catch(function(){b.disabled=false;msg("Chưa cập nhật được, cô thử lại nhé.","err");});};
  });
@@ -93,5 +95,6 @@ document.getElementById("refreshBtn").onclick=load;
 document.getElementById("logoutBtn").onclick=function(){sessionStorage.removeItem("thuong_admin_secret");showLogin();msg("Đã đăng xuất ạ.","ok");};
 document.getElementById("fStatus").onchange=render;
 document.getElementById("fGrade").onchange=render;
+document.getElementById("fSearch").oninput=render;
 if(secret())load();
 </script></body></html>
