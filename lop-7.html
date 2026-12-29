@@ -111,7 +111,8 @@ function hello(){var n=localStorage.getItem(NKEY);if(!n)return;var d=document.cr
 var ov=null;
 function show(html){document.documentElement.style.overflow="hidden";if(!ov){ov=document.createElement("div");ov.id="ta-overlay";document.body.appendChild(ov);}ov.innerHTML='<div id="ta-card">'+html+'<div id="ta-err"></div></div>';}
 function err(t){var e=document.getElementById("ta-err");if(e){e.textContent=t;e.style.display="block";}}
-function unlock(){if(ov)ov.remove();ov=null;document.documentElement.style.overflow="";hello();}
+function watch(){setInterval(function(){rpc("check_status",{p_token:token()}).then(function(st){if(st!=="approved")location.reload();}).catch(function(){});},45000);}
+function unlock(){if(ov)ov.remove();ov=null;document.documentElement.style.overflow="";hello();watch();}
 function loading(){show('<h2>🔐 '+PAGE+'</h2><p class="ta-sub">Trang học của cô Thuong Nguyen</p><div class="ta-spin">Đang kiểm tra quyền vào học của em…</div>');}
 function netError(){show('<h2>📶 Chưa kết nối được</h2><p class="ta-sub">Em kiểm tra mạng rồi bấm thử lại nhé.<br>Trang chỉ mở khi cô Thương đã duyệt cho em.</p><button class="ta-btn" id="ta-retry">🔄 Thử lại</button>');document.getElementById("ta-retry").onclick=check;}
 function pending(){var n=localStorage.getItem(NKEY);show('<h2>⏳ Đang chờ cô Thương duyệt</h2><p class="ta-sub">'+(n?("Cảm ơn em <b>"+n+"</b> đã đăng ký.<br>"):"")+'Cô Thương xác nhận cấp quyền xong là em vào học được ngay.<br>Em nhắn cô qua Zalo để cô duyệt sớm nhé!</p><button class="ta-btn ta-btn2" id="ta-again">🔄 Kiểm tra lại</button>');document.getElementById("ta-again").onclick=check;}
