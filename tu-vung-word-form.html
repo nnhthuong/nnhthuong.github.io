@@ -154,17 +154,17 @@ function renderStats(){$('xp').textContent=store.xp+' XP';$('streak').textConten
  let cur=STAGES[0],next=null;for(const s of STAGES){if(store.xp>=s[0])cur=s;else{next=s;break}}
  $('treeTitle').textContent=cur[1]+(next?' · còn '+(next[0]-store.xp)+' XP để đạt '+next[1].slice(2):' · cây đã kết trái, sẵn sàng đi thi!');
  $('treeBar').style.width=(next?Math.min(100,store.xp/next[0]*100):100)+'%'}
-const urls={};
+const htmls={};
 function openApp(slug){const m=META.find(x=>x.slug===slug);
- if(!urls[slug]){const bin=atob(DATA[slug]),bytes=new Uint8Array(bin.length);
+ if(!htmls[slug]){const bin=atob(DATA[slug]),bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
-  urls[slug]=URL.createObjectURL(new Blob([bytes],{type:'text/html'}))}
- $('frame').src=urls[slug];$('vtitle').textContent=m.icon+' '+m.name;
+  htmls[slug]=new TextDecoder('utf-8').decode(bytes)}
+ const fr=$('frame');fr.removeAttribute('src');fr.srcdoc=htmls[slug];$('vtitle').textContent=m.icon+' '+m.name;
  $('viewer').style.display='flex';document.body.style.overflow='hidden';
  const today=new Date().toISOString().slice(0,10);
  if(!store.days.includes(today))store.days.push(today);
  store.xp+=10;store.opened[slug]=(store.opened[slug]||0)+1;save();renderStats();renderList($('q').value)}
-function closeApp(){$('viewer').style.display='none';$('frame').src='about:blank';document.body.style.overflow=''}
+function closeApp(){$('viewer').style.display='none';const fr=$('frame');fr.removeAttribute('srcdoc');fr.src='about:blank';document.body.style.overflow=''}
 function renderList(q){q=(q||'').toLowerCase();const groups={};
  META.filter(m=>!q||(m.name+' '+m.desc+' '+m.group).toLowerCase().includes(q))
  .forEach(m=>{(groups[m.group]=groups[m.group]||[]).push(m)});
